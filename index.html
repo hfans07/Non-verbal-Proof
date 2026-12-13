@@ -209,6 +209,43 @@
   .refs a{color:#3f5b8b;text-decoration:none;border-bottom:1px dotted #9aa7bd}
   .refs a:hover{color:#23262b}
 
+  /* ---------- 交互与可读性增强 ---------- */
+  .stage{
+    background-image:linear-gradient(rgba(35,38,43,.03) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(35,38,43,.03) 1px,transparent 1px);
+    background-size:26px 26px;background-position:center;
+  }
+  .stage-note{
+    text-align:left;border-left:3px solid var(--accent);padding:8px 12px;
+    background:rgba(255,253,248,.75);color:#5c574c;min-height:3.2em;
+    transition:opacity .25s ease;
+  }
+  .exhibit,#view-home{animation:viewIn .35s ease}
+  @keyframes viewIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .svg-tri-num{
+    font-family:Georgia,serif;font-size:13px;font-weight:600;fill:#fffdf8;pointer-events:none;
+    paint-order:stroke;stroke:rgba(60,25,10,.35);stroke-width:3px;stroke-linejoin:round;
+  }
+  .svg-value{
+    font-family:Georgia,"Songti SC",serif;font-weight:600;pointer-events:none;
+    paint-order:stroke;stroke:#fffdf8;stroke-width:5px;stroke-linejoin:round;
+  }
+  .tri-hover{transition:fill-opacity .2s ease,filter .2s ease;cursor:pointer}
+  .tri-hover:hover{fill-opacity:.96;filter:brightness(1.07)}
+  .stage svg rect.region{transition:filter .2s ease}
+  .stage svg rect.region:hover{filter:brightness(1.14) saturate(1.12)}
+  .stage svg .rhomb{cursor:pointer;transition:fill .5s ease,stroke .5s ease,opacity .25s ease}
+  .stage svg .rhomb.dim{opacity:.22}
+  .stage svg .rhomb.lit{stroke:#20291f;stroke-width:2.2}
+  .stage svg:not(.colored) .rhomb.lit{fill:#eadfc2}
+  .btn.small{padding:5px 12px;font-size:12.5px}
+  .eq-compare{display:flex;flex-direction:column;gap:5px;margin:10px 0 8px}
+  .eq-line{display:flex;align-items:center;gap:8px;font-family:Georgia,"Songti SC",serif;font-size:15px;line-height:1.5}
+  .eq-line .swatch{width:10px;height:10px;flex:0 0 auto;background:var(--accent);opacity:.85}
+  .eq-line.dim{opacity:.42}
+  .eq-line .tag-note{margin-left:auto;font-family:inherit;font-size:11px;color:#8a8478;letter-spacing:.02em}
+  .readout .formula-lg{font-size:22px}
+
   /* ---------- 响应式 ---------- */
   @media (max-width:1020px){
     .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -356,28 +393,37 @@
      ========================================================= */
   function initPythagoras(root) {
     var stage = $('.stage', root);
-    var svg = SVG(stage, '0 0 380 380', '勾股定理弦图重排示意图');
+    var svg = SVG(stage, '-12 -30 404 416', '勾股定理弦图重排示意图');
     var gBig = E('g', {}, svg);
     var gSq = E('g', {}, svg);
     var gTri = E('g', {}, svg);
     var gLab = E('g', {}, svg);
 
+    var topLabel = E('text', { x: 190, y: -10, 'text-anchor': 'middle', class: 'svg-value', fill: 'var(--accent)', 'font-size': 15 }, gBig);
     E('rect', { x: 20, y: 20, width: 340, height: 340, fill: 'none', stroke: INK, 'stroke-width': 1.2 }, gBig);
     var cSq = E('polygon', { fill: 'var(--accent)', 'fill-opacity': 0.22, stroke: 'var(--accent)', 'stroke-width': 1.4 }, gSq);
     var aSq = E('rect', { fill: 'var(--accent)', 'fill-opacity': 0.16, stroke: 'var(--accent)', 'stroke-width': 1.2 }, gSq);
     var bSq = E('rect', { fill: 'var(--accent)', 'fill-opacity': 0.16, stroke: 'var(--accent)', 'stroke-width': 1.2 }, gSq);
     var tris = [0, 1, 2, 3].map(function () {
-      return E('polygon', { fill: 'var(--accent)', 'fill-opacity': 0.8, stroke: '#fffdf8', 'stroke-width': 1.4 }, gTri);
+      return E('polygon', { fill: 'var(--accent)', 'fill-opacity': 0.8, stroke: '#fffdf8', 'stroke-width': 1.4, class: 'tri-hover' }, gTri);
     });
-    var cText = E('text', { class: 'svg-label', 'text-anchor': 'middle', 'dominant-baseline': 'central' }, gLab);
-    cText.textContent = 'c²';
-    var aText = E('text', { class: 'svg-label', 'text-anchor': 'middle', 'dominant-baseline': 'central' }, gLab);
-    aText.textContent = 'a²';
-    var bText = E('text', { class: 'svg-label', 'text-anchor': 'middle', 'dominant-baseline': 'central' }, gLab);
-    bText.textContent = 'b²';
+    var cText = E('text', { class: 'svg-label svg-value', 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 17 }, gLab);
+    var aText = E('text', { class: 'svg-label svg-value', 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 15 }, gLab);
+    var bText = E('text', { class: 'svg-label svg-value', 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 15 }, gLab);
+    var triNums = tris.map(function () {
+      return E('text', { class: 'svg-tri-num', 'text-anchor': 'middle', 'dominant-baseline': 'central' }, gLab);
+    });
 
     var state = { a: 3, b: 4, t: 0 };
     var cancel = null;
+    var note = $('.stage-note', root);
+
+    function hint() {
+      var t = state.t;
+      if (t < 0.02) note.textContent = '四个直角三角形围住中间那块斜着的正方形，它的面积是 c²。点一下图形，让它们换个摆法。';
+      else if (t > 0.98) note.textContent = '三角形没变大变小，大正方形也没变，只是空白分成了 a² 和 b² 两块。空白面积相等，所以 c² = a² + b²。';
+      else note.textContent = '仔细看：三角形只是在搬家，总面积不变，大正方形也还是原来那个。';
+    }
 
     function draw() {
       var a = state.a, b = state.b, t = state.t;
@@ -401,12 +447,21 @@
       ];
 
       tris.forEach(function (poly, i) {
+        var cx = 0, cy = 0;
         var pts = A[i].map(function (p, j) {
           var q = B[i][j];
-          return X(p[0] + (q[0] - p[0]) * t).toFixed(2) + ',' + Y(p[1] + (q[1] - p[1]) * t).toFixed(2);
+          var x = p[0] + (q[0] - p[0]) * t;
+          var y = p[1] + (q[1] - p[1]) * t;
+          cx += x / 3; cy += y / 3;
+          return X(x).toFixed(2) + ',' + Y(y).toFixed(2);
         }).join(' ');
         poly.setAttribute('points', pts);
+        triNums[i].setAttribute('x', X(cx).toFixed(2));
+        triNums[i].setAttribute('y', Y(cy).toFixed(2));
+        triNums[i].textContent = num(a * b / 2);
       });
+
+      topLabel.textContent = '大正方形 (a + b)² = ' + num(S * S);
 
       var cOp = clamp(1 - t * 1.7, 0, 1);
       cSq.setAttribute('points', [[a, 0], [S, a], [b, S], [0, b]].map(function (p) {
@@ -416,6 +471,7 @@
       cText.setAttribute('x', X(S / 2).toFixed(2));
       cText.setAttribute('y', Y(S / 2).toFixed(2));
       cText.setAttribute('opacity', cOp.toFixed(3));
+      cText.textContent = 'c² = ' + num(a * a + b * b);
 
       var sqOp = clamp((t - 0.3) / 0.5, 0, 1);
       aSq.setAttribute('x', X(0).toFixed(2));
@@ -431,23 +487,49 @@
       aText.setAttribute('x', X(a / 2).toFixed(2));
       aText.setAttribute('y', Y(a / 2).toFixed(2));
       aText.setAttribute('opacity', sqOp.toFixed(3));
+      aText.textContent = 'a² = ' + num(a * a);
       bText.setAttribute('x', X(a + b / 2).toFixed(2));
       bText.setAttribute('y', Y(a + b / 2).toFixed(2));
       bText.setAttribute('opacity', sqOp.toFixed(3));
+      bText.textContent = 'b² = ' + num(b * b);
+
+      var lineA = $('#ex1-line-a', root), lineB = $('#ex1-line-b', root);
+      if (lineA && lineB) {
+        lineA.classList.toggle('dim', t >= 0.5);
+        lineB.classList.toggle('dim', t < 0.5);
+      }
+      hint();
     }
 
     function readout() {
       var a = state.a, b = state.b;
       var c2 = a * a + b * b;
+      var tri = a * b / 2;
       $('.readout', root).innerHTML =
-        '<p class="readout-title">空白面积</p>' +
-        '<p class="formula">a² + b² = c²</p>' +
-        '<p class="readout-value">' + num(a) + '² + ' + num(b) + '² = ' + num(a * a) + ' + ' + num(b * b) + ' = ' + num(c2) + '</p>' +
-        '<p class="readout-sub">c = √' + num(c2) + ' ≈ ' + num(Math.sqrt(c2)) + '　·　大正方形边长 a + b = ' + num(a + b) + '</p>';
+        '<p class="readout-title">同一个大正方形，两种摆法</p>' +
+        '<p class="formula">(a + b)² = ' + num((a + b) * (a + b)) + '</p>' +
+        '<div class="eq-compare">' +
+        '<div class="eq-line" id="ex1-line-a"><span class="swatch"></span><span>4 × ' + num(tri) + ' + ' + num(c2) + ' = ' + num((a + b) * (a + b)) + '</span><span class="tag-note">弦图：空白是 c²</span></div>' +
+        '<div class="eq-line" id="ex1-line-b"><span class="swatch"></span><span>4 × ' + num(tri) + ' + ' + num(a * a) + ' + ' + num(b * b) + ' = ' + num((a + b) * (a + b)) + '</span><span class="tag-note">重排：空白是 a² + b²</span></div>' +
+        '</div>' +
+        '<p class="readout-value">所以 c² = a² + b²，即 ' + num(c2) + ' = ' + num(a * a) + ' + ' + num(b * b) + '</p>' +
+        '<p class="readout-sub">四个三角形各 ' + num(tri) + '，完全一样；大正方形没变，空白面积自然相等。</p>';
     }
 
     var sa = $('#ex1-a', root), sb = $('#ex1-b', root), st = $('#ex1-t', root);
     var oa = $('#ex1-a-v', root), ob = $('#ex1-b-v', root), ot = $('#ex1-t-v', root);
+
+    function animateTo(target) {
+      if (cancel) cancel();
+      var from = state.t;
+      var dur = Math.max(400, 1400 * Math.abs(target - from));
+      cancel = tween(dur, function (p) {
+        state.t = from + (target - from) * p;
+        st.value = Math.round(state.t * 100);
+        ot.textContent = Math.round(state.t * 100) + '%';
+        draw();
+      }, function () { cancel = null; });
+    }
 
     sa.addEventListener('input', function () {
       state.a = Number(sa.value);
@@ -466,20 +548,18 @@
       draw();
     });
     $('#ex1-play', root).addEventListener('click', function () {
-      if (cancel) cancel();
+      if (cancel) { cancel(); cancel = null; }
       state.t = 0; st.value = 0; ot.textContent = '0%';
       draw();
-      cancel = tween(1500, function (p) {
-        state.t = p;
-        st.value = Math.round(p * 100);
-        ot.textContent = Math.round(p * 100) + '%';
-        draw();
-      }, function () { cancel = null; });
+      animateTo(1);
     });
     $('#ex1-reset', root).addEventListener('click', function () {
       if (cancel) { cancel(); cancel = null; }
       state.t = 0; st.value = 0; ot.textContent = '0%';
       draw();
+    });
+    stage.addEventListener('click', function () {
+      animateTo(state.t < 0.5 ? 1 : 0);
     });
 
     readout();
@@ -495,11 +575,12 @@
     var svg = SVG(stage, '0 0 400 400', '奇数和的 L 形生长示意图');
     var g = E('g', {}, svg);
     var n = 7, p = 7, cancel = null;
-    var cells = [];
+    var cells = [], layerLabels = [], hoverLayer = 0, lastM = -1;
+    var note = $('.stage-note', root);
 
     function build() {
       while (g.firstChild) g.removeChild(g.firstChild);
-      cells = [];
+      cells = []; layerLabels = [];
       var box = 320;
       var size = box / n;
       var ox = (400 - box) / 2;
@@ -522,9 +603,18 @@
             cells.push(r);
           }
         }
+        var lbl = E('text', {
+          x: ox + (layer - 1) * size + size / 2,
+          y: oy + (n - layer) * size + size / 2,
+          'text-anchor': 'middle', 'dominant-baseline': 'central',
+          class: 'svg-tri-num', 'font-size': Math.max(9, size * 0.34).toFixed(1)
+        }, g);
+        lbl.textContent = 2 * layer - 1;
+        lbl._layer = layer;
+        layerLabels.push(lbl);
       }
+      lastM = -1;
       paint();
-      readout();
     }
 
     function paint() {
@@ -537,30 +627,61 @@
           return;
         }
         var s = r._s * (0.6 + 0.4 * vis);
-        r.setAttribute('opacity', vis.toFixed(3));
+        var op = vis;
+        if (hoverLayer && r._layer !== hoverLayer) op *= 0.25;
+        r.setAttribute('opacity', op.toFixed(3));
         r.setAttribute('x', (r._cx - s / 2).toFixed(2));
         r.setAttribute('y', (r._cy - s / 2).toFixed(2));
         r.setAttribute('width', s.toFixed(2));
         r.setAttribute('height', s.toFixed(2));
       });
+      layerLabels.forEach(function (lbl) {
+        var vis = clamp(p - (lbl._layer - 1), 0, 1);
+        var op = vis > 0.98 ? 1 : 0;
+        if (hoverLayer && lbl._layer !== hoverLayer) op *= 0.25;
+        lbl.setAttribute('opacity', op.toFixed(3));
+      });
+      readout();
     }
 
     function readout() {
+      var m = clamp(Math.floor(p + 1e-6), 0, n);
+      if (m === lastM) return;
+      lastM = m;
+      var value, sub;
+      if (m === 0) {
+        value = '从 1 个方块开始';
+        sub = '第 1 层只有 1 块，本身就是一个 1 × 1 的正方形。';
+      } else {
+        var terms = [];
+        for (var k = 1; k <= m; k++) terms.push(2 * k - 1);
+        value = (m <= 5 ? terms.join(' + ') : terms.slice(0, 3).join(' + ') + ' + ⋯ + ' + (2 * m - 1)) + ' = ' + (m * m);
+        sub = m < n
+          ? '再包一层要 ' + (2 * m + 1) + ' 块，正好把 ' + m + ' × ' + m + ' 撑成 ' + (m + 1) + ' × ' + (m + 1) + '。'
+          : '包完第 ' + n + ' 层正好是 ' + n + ' × ' + n + ' = ' + (n * n) + ' 块，所以前 ' + n + ' 个奇数之和就是 ' + n + '²。';
+      }
       $('.readout', root).innerHTML =
-        '<p class="readout-title">累加结果</p>' +
+        '<p class="readout-title">每包一层，就多加一个奇数</p>' +
         '<p class="formula">1 + 3 + 5 + ⋯ + (2n − 1) = n²</p>' +
-        '<p class="readout-value">1 + 3 + 5 + ⋯ + ' + (2 * n - 1) + ' = ' + (n * n) + '</p>' +
-        '<p class="readout-sub">共 ' + n + ' 层，第 k 层用去 2k − 1 块，恰好长成 ' + n + ' × ' + n + ' 的正方形。</p>';
+        '<p class="readout-value">' + value + '</p>' +
+        '<p class="readout-sub">' + sub + '</p>';
+      if (m === 0) note.textContent = '点「逐层生长」，或用 +1 层一层一层看：每个 L 形外壳上的数字就是它用掉的方块数。';
+      else if (m < n) note.textContent = '现在是 ' + m + ' × ' + m + '。外面这层 L 形用了 ' + (2 * m - 1) + ' 块，正好是第 ' + m + ' 个奇数。';
+      else note.textContent = '每一层都是下一个奇数，合起来刚好是一个 n × n 的正方形——这就是前 n 个奇数之和等于 n²。';
     }
 
-    var sn = $('#ex2-n', root), on = $('#ex2-n-v', root);
-    sn.addEventListener('input', function () {
-      n = Number(sn.value);
-      on.textContent = n;
+    function setN(v) {
+      n = clamp(v, 1, 12);
+      var sn = $('#ex2-n', root);
+      sn.value = n;
+      $('#ex2-n-v', root).textContent = n;
       if (cancel) { cancel(); cancel = null; }
+      hoverLayer = 0;
       p = n;
       build();
-    });
+    }
+
+    $('#ex2-n', root).addEventListener('input', function () { setN(Number(this.value)); });
     $('#ex2-play', root).addEventListener('click', function () {
       if (cancel) cancel();
       p = 0; paint();
@@ -573,6 +694,12 @@
       if (cancel) { cancel(); cancel = null; }
       p = 0; paint();
     });
+    $('#ex2-minus', root).addEventListener('click', function () { setN(n - 1); });
+    $('#ex2-plus', root).addEventListener('click', function () { setN(n + 1); });
+    g.addEventListener('pointerover', function (e) {
+      if (e.target && e.target._layer) { hoverLayer = e.target._layer; paint(); }
+    });
+    g.addEventListener('pointerleave', function () { hoverLayer = 0; paint(); });
 
     build();
     return function () { if (cancel) cancel(); };
@@ -585,6 +712,7 @@
     var stage = $('.stage', root);
     var n = 5, t = 0, cancel = null;
     var svg = null, gA, gB, gRect, bDots = [], rectOutline = null, rectLabel = null, geo = null;
+    var aCount = null, centerLabel = null, note = $('.stage-note', root);
 
     function build() {
       while (stage.firstChild) stage.removeChild(stage.firstChild);
@@ -608,7 +736,19 @@
         x: PAD + (n + 1) * u / 2, y: top - 9, 'text-anchor': 'middle',
         class: 'svg-note', opacity: 0
       }, gRect);
-      rectLabel.textContent = n + ' 行 × ' + (n + 1) + ' 列';
+      rectLabel.textContent = '每行 ' + (n + 1) + ' 个 × ' + n + ' 行 = ' + (n * (n + 1));
+
+      aCount = E('text', {
+        x: PAD + n * u - 4, y: top + 14, 'text-anchor': 'end',
+        class: 'svg-value', fill: 'var(--accent)', 'font-size': 13
+      }, gA);
+      aCount.textContent = '1+2+⋯+' + n + ' = ' + (n * (n + 1) / 2);
+      centerLabel = E('text', {
+        x: PAD + (n + 1) * u / 2, y: top + n * u / 2, 'text-anchor': 'middle',
+        'dominant-baseline': 'central', class: 'svg-value', fill: 'var(--accent)',
+        'font-size': Math.max(14, u * 0.7).toFixed(1), opacity: 0
+      }, gRect);
+      centerLabel.textContent = n + ' × ' + (n + 1) + ' = ' + (n * (n + 1));
 
       bDots = [];
       for (var r = 0; r < n; r++) {
@@ -645,15 +785,22 @@
       var o = clamp((t - 0.55) / 0.45, 0, 1);
       rectOutline.setAttribute('opacity', o.toFixed(3));
       rectLabel.setAttribute('opacity', o.toFixed(3));
+      centerLabel.setAttribute('opacity', clamp((t - 0.9) / 0.1, 0, 1).toFixed(3));
+      aCount.setAttribute('opacity', clamp(1 - t * 1.5, 0, 1).toFixed(3));
+
+      var total = n * (n + 1) / 2;
+      if (t < 0.02) note.textContent = '深色、浅色两份阶梯一模一样，各有 ' + total + ' 个。点「旋转拼合」，看看浅色那份能补到哪里。';
+      else if (t > 0.98) note.textContent = '拼好后每行都是 ' + (n + 1) + ' 个、共 ' + n + ' 行，总数 ' + (n * (n + 1)) + '。两份一样多，所以一份就是 ' + (n * (n + 1)) + ' ÷ 2 = ' + total + '。';
+      else note.textContent = '浅色那份翻个身，长的那行补短的那行——阶梯的缺口正好互补。';
     }
 
     function readout() {
       var total = n * (n + 1) / 2;
       $('.readout', root).innerHTML =
-        '<p class="readout-title">两半合成一个矩形</p>' +
+        '<p class="readout-title">长的补短的，每行一样多</p>' +
         '<p class="formula">1 + 2 + ⋯ + n = <span class="frac"><span class="num">n(n+1)</span><span class="den">2</span></span></p>' +
         '<p class="readout-value">1 + 2 + ⋯ + ' + n + ' = ' + total + '</p>' +
-        '<p class="readout-sub">矩形 ' + n + ' 行 × ' + (n + 1) + ' 列 = ' + (n * (n + 1)) + '，正好是 ' + total + ' 的两倍。</p>';
+        '<p class="readout-sub">两份各 ' + total + ' 个，合成 ' + n + ' 行 × ' + (n + 1) + ' 列 = ' + (n * (n + 1)) + ' 个，所以一份是 ' + (n * (n + 1)) + ' ÷ 2 = ' + total + '。</p>';
     }
 
     var sn = $('#ex3-n', root), on = $('#ex3-n-v', root);
@@ -767,6 +914,11 @@
 
       var am = (a + b) / 2;
       var gm = Math.sqrt(a * b);
+      rLabel.textContent = '半径 (a+b)/2 = ' + num(am, 2);
+      gLabel.textContent = '√(ab) = ' + num(gm, 2);
+      var note = $('.stage-note', root);
+      if (isEq) note.textContent = '分点正好走到圆心：橙色垂线段和虚线半径一样长，等号成立。往两边拖拖看，它立刻又短了。';
+      else note.textContent = '橙线是 √(ab)，虚线半径是 (a+b)/2。拖着分点走，橙线总差一截——只有到圆心那一刻才追平。';
       $('.readout', root).innerHTML =
         '<p class="readout-title">两条「赛跑」的线段</p>' +
         '<p class="formula">(a+b)/2 ≥ √(ab)</p>' +
@@ -817,6 +969,8 @@
       $('#ex4-a-v', root).textContent = num(a, 1);
       draw();
     });
+    $('#ex4-eq', root).addEventListener('click', function () { setA(TOTAL / 2); });
+    $('#ex4-rand', root).addEventListener('click', function () { setA(0.5 + Math.random() * 7); });
 
     draw();
   }
@@ -847,13 +1001,14 @@
         var r1 = E('rect', {
           x: (pad + t0 * u).toFixed(2), y: (pad + (S - t1) * u).toFixed(2),
           width: ((t1 - t0) * u).toFixed(2), height: (t1 * u).toFixed(2),
-          fill: color, stroke: '#fffdf8', 'stroke-width': 1
+          fill: color, stroke: '#fffdf8', 'stroke-width': 1, class: 'region'
         }, g);
         var r2 = E('rect', {
           x: pad.toFixed(2), y: (pad + (S - t1) * u).toFixed(2),
           width: (t0 * u).toFixed(2), height: ((t1 - t0) * u).toFixed(2),
-          fill: color, stroke: '#fffdf8', 'stroke-width': 1
+          fill: color, stroke: '#fffdf8', 'stroke-width': 1, class: 'region'
         }, g);
+        r1._k = k; r2._k = k;
         var tt = E('title', {}, r1);
         tt.textContent = k + '³ = ' + (k * k * k) + '，即 ' + k + ' 个 ' + k + '×' + k + ' 的方块';
 
@@ -872,6 +1027,23 @@
       }
       paint();
       readout();
+      g.addEventListener('pointerover', function (e) {
+        if (e.target && e.target._k) showK(e.target._k);
+      });
+      g.addEventListener('pointerleave', function () {
+        readout();
+        note.textContent = '把鼠标放到某一圈上，看它为什么正好是 k³。';
+      });
+    }
+
+    function showK(k) {
+      var t0 = T(k - 1), t1 = T(k);
+      $('.readout', root).innerHTML =
+        '<p class="readout-title">第 ' + k + ' 圈 L 形，正好是一个立方数</p>' +
+        '<p class="formula">' + k + '³ = ' + (k * k * k) + '</p>' +
+        '<p class="readout-value">' + k + ' × ' + t1 + ' + ' + t0 + ' × ' + k + ' = ' + (k * t1) + ' + ' + (k * t0) + ' = ' + (k * k * k) + '</p>' +
+        '<p class="readout-sub">这块 L 由 ' + k + '×' + t1 + ' 与 ' + t0 + '×' + k + ' 两块矩形组成，合起来正好是 ' + k + ' 个 ' + k + '×' + k + ' 的正方形。</p>';
+      note.textContent = '每一圈都能这样拆成 k 个 k×k，所以一圈就是 k³。把鼠标移到别的圈上验证一下。';
     }
 
     function paint() {
@@ -912,6 +1084,8 @@
       p = 0; paint();
     });
 
+    var note = $('.stage-note', root);
+    note.textContent = '把鼠标放到某一圈上，看它为什么正好是 k³。';
     build();
     return function () { if (cancel) cancel(); };
   }
@@ -923,6 +1097,9 @@
     var stage = $('.stage', root);
     var svg = SVG(stage, '0 0 400 360', '三种朝向的菱形铺成的六边形棋盘');
     var g = E('g', {}, svg);
+    var shapes = [], visited = {}, litCube = null;
+    var note = $('.stage-note', root);
+    note.textContent = '点「上色」之后，再点任意一块菱形：它所属的立方体会整体亮起来。';
 
     var R3 = Math.sqrt(3);
     var ax = [R3, 0], ay = [R3 / 2, 1.5];
@@ -952,17 +1129,42 @@
           }).join(' ');
           var shape = E('polygon', { points: pts, class: 'rhomb' }, g);
           shape.style.setProperty('--c', shades[o]);
+          shape._cube = i + ':' + j;
+          shape._o = o;
+          shapes.push(shape);
           var title = E('title', {}, shape);
           title.textContent = ['上', '左', '右'][o] + '面朝向的菱形';
         }
       }
     }
 
-    $('.readout', root).innerHTML =
-      '<p class="readout-title">三种朝向</p>' +
-      '<p class="formula">三种菱形，数量相等</p>' +
-      '<p class="readout-value">上 19 · 左 19 · 右 19</p>' +
-      '<p class="readout-sub">整块棋盘由 19 个「立方体」组成，每个立方体恰好贡献三种朝向各一块，所以数量必然相等。</p>';
+    function applyLit() {
+      shapes.forEach(function (s) {
+        var isLit = litCube && s._cube === litCube;
+        s.classList.toggle('lit', !!isLit);
+        s.classList.toggle('dim', !!litCube && !isLit);
+      });
+      var count = Object.keys(visited).length;
+      $('.readout', root).innerHTML =
+        '<p class="readout-title">三种朝向</p>' +
+        '<p class="formula">三种菱形，数量相等</p>' +
+        '<p class="readout-value">上 19 · 左 19 · 右 19</p>' +
+        '<p class="readout-sub">已点亮 ' + count + ' / 19 个立方体。每个立方体都是上、左、右三种面各一块，所以三种菱形的总数必然相等。</p>';
+    }
+
+    g.addEventListener('click', function (e) {
+      if (!e.target || !e.target._cube) return;
+      var id = e.target._cube;
+      if (litCube === id) {
+        litCube = null;
+        note.textContent = '再点一块菱形，看看它属于哪个立方体。';
+      } else {
+        litCube = id;
+        visited[id] = true;
+        note.textContent = '看到没：亮起来的正是一个立方体，上、左、右三种面各一块。多点亮几个，三种面就总是一样多。';
+      }
+      applyLit();
+    });
 
     var btn = $('#ex6-toggle', root);
     btn.addEventListener('click', function () {
@@ -970,6 +1172,13 @@
       btn.textContent = colored ? '回到线稿' : '上色';
       btn.classList.toggle('ghost', colored);
     });
+    $('#ex6-all', root).addEventListener('click', function () {
+      shapes.forEach(function (s) { visited[s._cube] = true; });
+      litCube = null;
+      applyLit();
+      note.textContent = '19 个立方体都数过了：上、左、右各 19 块，一块不多一块不少。';
+    });
+    applyLit();
   }
 
   /* =========================================================
@@ -1009,7 +1218,7 @@
       note: '滑动 n，或点击「逐层生长」：第 k 层的方块数正是第 k 个奇数。',
       controls:
         '<div class="control-row"><label for="ex2-n">层数 n</label><input id="ex2-n" type="range" min="1" max="12" step="1" value="7"><output id="ex2-n-v">7</output></div>' +
-        '<div class="btn-row"><button type="button" class="btn" id="ex2-play">逐层生长</button><button type="button" class="btn ghost" id="ex2-reset">清空</button></div>',
+        '<div class="btn-row"><button type="button" class="btn" id="ex2-play">逐层生长</button><button type="button" class="btn ghost" id="ex2-reset">清空</button><button type="button" class="btn small ghost" id="ex2-minus">−1 层</button><button type="button" class="btn small ghost" id="ex2-plus">+1 层</button></div>',
       proof:
         '<p><strong>归纳论证：</strong>n = 1 时只有 1 块，1 = 1²，成立。假设已有 n² 块，下一层是包住它的 L 形外壳，由 (n + 1)² − n² = 2n + 1 块组成，恰好是下一个奇数，总数变为 (n + 1)²。</p>' +
         '<p>所以对任意正整数 n，前 n 个奇数之和恰为 n²。图中每一层的方块数就是该层的奇数。</p>' +
@@ -1048,7 +1257,8 @@
       note: '直接在图上的直径拖动分点，或使用左侧滑杆；a + b 固定为 8。',
       controls:
         '<div class="control-row"><label for="ex4-a">分点 a</label><input id="ex4-a" type="range" min="0.2" max="7.8" step="0.1" value="2.5"><output id="ex4-a-v">2.5</output></div>' +
-        '<p class="control-hint">a + b = 8 保持不变。拖动虚线下面的橙色分点，也能改变 a、b。</p>',
+        '<p class="control-hint">a + b = 8 保持不变。拖动虚线下面的橙色分点，也能改变 a、b。</p>' +
+        '<div class="btn-row"><button type="button" class="btn small" id="ex4-eq">让 a = b</button><button type="button" class="btn small ghost" id="ex4-rand">随机试试</button></div>',
       proof:
         '<p><strong>相似三角形论证：</strong>设半圆直径为 a + b，分点 P 把直径分成 a、b 两段。过 P 作垂线交半圆于 Q，由 △APQ ∽ △QPB 得 PQ² = a · b，即 PQ = √(ab)。</p>' +
         '<p>半径 R = (a + b)/2。在直角三角形 OPQ 中，直角边 PQ 不超过斜边 OQ = R，故 √(ab) ≤ (a + b)/2；当且仅当 P 与圆心重合（a = b）时取等。</p>' +
@@ -1086,8 +1296,8 @@
       accent: '#4f6b46',
       note: '先看单色线稿，再点击「上色」：三种菱形分别是从上、左、右看到的立方体面。',
       controls:
-        '<div class="btn-row"><button type="button" class="btn" id="ex6-toggle">上色</button></div>' +
-        '<p class="control-hint">三种朝向各 19 块。上色后，每相邻三块菱形围成一个立方体。</p>',
+        '<div class="btn-row"><button type="button" class="btn" id="ex6-toggle">上色</button><button type="button" class="btn small ghost" id="ex6-all">全部点亮</button></div>' +
+        '<p class="control-hint">三种朝向各 19 块。上色后点任意一块菱形，它所属的立方体会整体亮起来；再点一次取消。</p>',
       proof:
         '<p><strong>计数论证：</strong>把六边形棋盘看作若干「立方体」的投影：每个立方体由三种朝向的菱形各一块组成，分别是从上、左、右看到的面。</p>' +
         '<p>因此整个棋盘中三种菱形的数量必然相等 —— 每多一个立方体，三种朝向就各多一块。棋盘本身的 120° 旋转对称也给出同样的结论。</p>' +
