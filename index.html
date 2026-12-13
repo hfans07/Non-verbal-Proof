@@ -246,6 +246,58 @@
   .eq-line .tag-note{margin-left:auto;font-family:inherit;font-size:11px;color:#8a8478;letter-spacing:.02em}
   .readout .formula-lg{font-size:22px}
 
+  /* ---------- 动效增强 ---------- */
+  .hero-title{animation:riseIn .6s .05s both}
+  .hero-sub{animation:riseIn .6s .2s both}
+  .hero-count{animation:riseIn .6s .32s both}
+  @keyframes riseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .card{animation:cardIn .55s backwards;animation-delay:calc(var(--i,0)*70ms + .1s)}
+  @keyframes cardIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  .card-more::after{content:"→";display:inline-block;margin-left:6px;transition:transform .25s ease}
+  .card:hover .card-more::after{transform:translateX(5px)}
+  .btn{transition:transform .18s ease,box-shadow .18s ease,background .18s ease,color .18s ease}
+  .btn:hover{transform:translateY(-1px);box-shadow:0 4px 10px rgba(35,38,43,.14)}
+  .btn:active{transform:translateY(0);box-shadow:none}
+  .details[open] .proof{animation:riseIn .35s ease}
+  .about-backdrop{animation:fadeIn .25s ease}
+  .about-modal{animation:modalIn .3s cubic-bezier(.2,.7,.3,1.15)}
+  @keyframes modalIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+  input[type=range]::-webkit-slider-thumb{transition:transform .15s ease}
+  input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.18)}
+  .stage{overflow:hidden}
+  .stage svg{position:relative;z-index:1}
+  .stage::after{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:radial-gradient(closest-side,var(--accent),transparent 72%);
+    opacity:.06;animation:halo 16s ease-in-out infinite alternate;
+  }
+  @keyframes halo{from{transform:translate(-7%,-5%) scale(1)}to{transform:translate(7%,5%) scale(1.18)}}
+  .card-thumb *{transform-box:fill-box;transform-origin:center}
+  .card[href="#/p/1"] .card-thumb polygon{animation:idleSpin 16s ease-in-out infinite}
+  @keyframes idleSpin{0%,100%{transform:rotate(0deg)}50%{transform:rotate(9deg)}}
+  .card[href="#/p/2"] .card-thumb rect,
+  .card[href="#/p/5"] .card-thumb rect{animation:idlePulse 4s ease-in-out infinite}
+  .card[href="#/p/2"] .card-thumb rect:nth-child(3n),
+  .card[href="#/p/5"] .card-thumb rect:nth-child(3n){animation-delay:.9s}
+  .card[href="#/p/2"] .card-thumb rect:nth-child(4n),
+  .card[href="#/p/5"] .card-thumb rect:nth-child(4n){animation-delay:1.7s}
+  @keyframes idlePulse{0%,100%{opacity:.6}50%{opacity:1}}
+  .card[href="#/p/3"] .card-thumb circle{animation:idlePulse 3.4s ease-in-out infinite}
+  .card[href="#/p/3"] .card-thumb circle:nth-child(4n){animation-delay:1.1s}
+  .card[href="#/p/4"] .card-thumb svg{animation:idleBreath 7s ease-in-out infinite}
+  @keyframes idleBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+  .card[href="#/p/6"] .card-thumb polygon{animation:idleShade 5s ease-in-out infinite}
+  .card[href="#/p/6"] .card-thumb polygon:nth-child(3n+1){animation-delay:.8s}
+  .card[href="#/p/6"] .card-thumb polygon:nth-child(3n+2){animation-delay:1.6s}
+  @keyframes idleShade{0%,100%{opacity:.55}50%{opacity:1}}
+  .dash-flow{animation:dashFlow 1.5s linear infinite}
+  @keyframes dashFlow{to{stroke-dashoffset:-22}}
+  .stage svg .rhomb{transform-box:fill-box;transform-origin:center}
+  .stage svg .rhomb.lit{animation:litPop .45s ease}
+  @keyframes litPop{0%{transform:scale(.85)}60%{transform:scale(1.07)}100%{transform:scale(1)}}
+  .svg-tri-num{transition:opacity .3s ease}
+
   /* ---------- 响应式 ---------- */
   @media (max-width:1020px){
     .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -864,7 +916,7 @@
     var bSeg = E('line', { y1: BASE, y2: BASE, stroke: '#c9bfa8', 'stroke-width': 5 }, svg);
     var radiusLine = E('line', {
       x1: CX, y1: BASE, x2: CX, y2: BASE - R,
-      stroke: 'var(--accent)', 'stroke-width': 1.6, 'stroke-dasharray': '6 5'
+      stroke: 'var(--accent)', 'stroke-width': 1.6, 'stroke-dasharray': '6 5', class: 'dash-flow'
     }, svg);
     var gmLine = E('line', { y1: BASE, y2: BASE, stroke: '#c9772f', 'stroke-width': 4, class: 'gm-line' }, svg);
     var pDot = E('circle', { cy: BASE, r: 6, fill: '#fffdf8', stroke: '#c9772f', 'stroke-width': 3, cursor: 'ew-resize' }, svg);
@@ -1397,8 +1449,8 @@
   var activeCleanup = null;
 
   function renderHome() {
-    var cards = EXHIBITS.map(function (ex) {
-      return '<a class="card" href="#/p/' + ex.id + '" style="--accent:' + ex.accent + '">' +
+    var cards = EXHIBITS.map(function (ex, i) {
+      return '<a class="card" href="#/p/' + ex.id + '" style="--accent:' + ex.accent + ';--i:' + i + '">' +
         '<div class="card-thumb">' + ex.thumb() + '</div>' +
         '<div class="card-body">' +
         '<div class="card-meta"><span>展品 ' + String(ex.id).padStart(2, '0') + '</span><span class="tag">' + ex.tag + '</span></div>' +
