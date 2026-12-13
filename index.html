@@ -142,6 +142,17 @@
   .control-row label{color:#5c574c;white-space:nowrap}
   .control-row input[type=range]{width:100%;margin:0;accent-color:var(--accent);cursor:pointer}
   .control-row output{text-align:right;color:var(--accent);font-variant-numeric:tabular-nums;font-size:13px}
+  .range-wrap{display:flex;align-items:center;gap:8px;min-width:0}
+  .range-wrap input[type=range]{flex:1;min-width:0}
+  .step-btn{
+    flex:none;width:25px;height:25px;padding:0;border-radius:50%;
+    border:1px solid var(--line);background:var(--paper-2);color:var(--ink);
+    font-size:15px;line-height:1;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;
+    transition:transform .15s ease,border-color .15s ease,color .15s ease;
+  }
+  .step-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .step-btn:active{transform:scale(.88)}
   .control-hint{font-size:12.3px;color:#8a8478;margin:0;line-height:1.65}
   .btn-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:2px}
   .bars{display:flex;flex-direction:column;gap:9px;margin:12px 0 10px}
@@ -418,7 +429,7 @@
     if (label) s.setAttribute('aria-label', label);
     return s;
   }
-  function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
   function tween(duration, onFrame, onDone) {
     var raf = 0, start = 0, cancelled = false;
     function step(ts) {
@@ -431,6 +442,60 @@
     }
     raf = requestAnimationFrame(step);
     return function () { cancelled = true; cancelAnimationFrame(raf); };
+  }
+
+  /* 滑杆两侧的 − / + 步进按钮：点击时短插值平滑过渡，手动拖动时立即接管 */
+  function smoothSet(input, target) {
+    if (input._smoothCancel) input._smoothCancel();
+    var from = parseFloat(input.value);
+    var step = parseFloat(input.step) || 1;
+    var decimals = (String(input.step).split('.')[1] || '').length;
+    var integer = step >= 1;
+    var start = null, timer = 0, cancelled = false;
+    function frame() {
+      if (cancelled) return;
+      var now = Date.now();
+      if (start === null) start = now;
+      var k = Math.min(1, (now - start) / 280);
+      var e = 1 - Math.pow(1 - k, 3);
+      var v = from + (target - from) * e;
+      input.value = integer ? String(Math.round(v)) : v.toFixed(decimals);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      if (k < 1) timer = setTimeout(frame, 16);
+    }
+    frame();
+    input._smoothCancel = function () { cancelled = true; clearTimeout(timer); };
+  }
+  function enhanceRanges(scope) {
+    Array.prototype.forEach.call(scope.querySelectorAll('input[type=range]'), function (input) {
+      if (input.dataset.enhanced) return;
+      input.dataset.enhanced = '1';
+      var wrap = document.createElement('div');
+      wrap.className = 'range-wrap';
+      input.parentNode.insertBefore(wrap, input);
+      wrap.appendChild(input);
+      ['−', '+'].forEach(function (sign, idx) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'step-btn';
+        btn.textContent = sign;
+        btn.setAttribute('aria-label', idx === 0 ? '减小数值' : '增大数值');
+        btn.addEventListener('click', function () {
+          var min = parseFloat(input.min), max = parseFloat(input.max);
+          var step = parseFloat(input.step) || 1;
+          if (max - min >= 50 && step < 5) step = 5;
+          var raw = parseFloat(input.value) + (idx === 0 ? -step : step);
+          var clamped = Math.min(max, Math.max(min, raw));
+          var target = min + Math.round((clamped - min) / step) * step;
+          smoothSet(input, Math.min(max, Math.max(min, target)));
+        });
+        if (idx === 0) wrap.insertBefore(btn, input);
+        else wrap.appendChild(btn);
+      });
+      input.addEventListener('pointerdown', function () {
+        if (input._smoothCancel) { input._smoothCancel(); input._smoothCancel = null; }
+      });
+    });
   }
 
   /* =========================================================
@@ -1530,6 +1595,7 @@
     $('#view-home').hidden = true;
     $('#view-exhibit').hidden = false;
     renderExhibit(ex);
+    enhanceRanges($('#view-exhibit'));
     window.scrollTo(0, 0);
     activeCleanup = ex.init($('#view-exhibit')) || null;
   }
