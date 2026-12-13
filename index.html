@@ -300,6 +300,9 @@
 
   /* ---------- 应用场景与小游戏 ---------- */
   .extras{display:grid;grid-template-columns:1fr 1.15fr;gap:26px;margin:30px 0 10px}
+  .extras.single{grid-template-columns:1fr}
+  .stage:fullscreen{background:#f6f2e9;clip-path:none;display:flex;align-items:center;justify-content:center}
+  .stage:fullscreen svg{max-height:92vh;max-width:96vw}
   .apps,.game{border:1px solid var(--line);background:var(--paper-2);border-radius:12px;padding:20px 22px}
   .apps h3,.game h3{margin:0 0 12px;font-size:16px}
   .apps ul{margin:0 0 12px;padding-left:18px;font-size:13.5px;line-height:1.8;color:#5c574c}
@@ -342,8 +345,6 @@
     transition:border-color .15s ease,color .15s ease,transform .15s ease;
   }
   .cam-tools button:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
-  .cam-tools .cam-auto{width:auto;padding:0 9px;font-size:11.5px}
-  .cam-tools .cam-auto.on{background:var(--accent);border-color:var(--accent);color:#fffdf8}
   .btn.small{padding:5px 14px;font-size:12.5px}
   @media(max-width:960px){.extras{grid-template-columns:1fr}}
 
@@ -557,7 +558,6 @@
   .modal-close{color:var(--brand-2)}
   .cam-tools button{background:rgba(13,24,52,.9);color:var(--brand-2);border-color:var(--line)}
   .cam-tools button:hover{border-color:var(--brand);color:#fff}
-  .cam-tools .cam-auto.on{background:var(--brand);color:#04122b}
   /* P3R 对比度修正：覆盖早期硬编码的浅色底文字色 */
   :root{--muted:#b3c9e8}
   .hero h1 em{color:var(--brand-2);font-style:italic}
@@ -707,7 +707,6 @@
       return m ? pt.matrixTransform(m.inverse()) : null;
     }
     function zoom(factor, anchor) {
-      stopAuto();
       var k2 = clamp(cam.k * factor, 0.6, 3.2);
       var box = vb();
       var p = anchor || { x: box.x + box.width / 2, y: box.y + box.height / 2 };
@@ -739,7 +738,7 @@
       '<button type="button" data-cam="in" aria-label="放大">+</button>' +
       '<button type="button" data-cam="out" aria-label="缩小">−</button>' +
       '<button type="button" data-cam="reset" aria-label="复位视角">⟲</button>' +
-      '<button type="button" data-cam="auto" class="cam-auto" aria-label="自动运镜">运镜</button>';
+      '<button type="button" data-cam="full" aria-label="全屏展台">⛶</button>';
     stage.appendChild(tools);
     tools.addEventListener('click', function (e) {
       var b = e.target.closest('button');
@@ -748,8 +747,11 @@
       var mode = b.dataset.cam;
       if (mode === 'in') zoom(1.18);
       else if (mode === 'out') zoom(1 / 1.18);
-      else if (mode === 'reset') { stopAuto(); animateTo({ k: 1, x: 0, y: 0 }, 320); }
-      else if (mode === 'auto') { if (autoTimer) stopAuto(); else startAuto(); }
+      else if (mode === 'reset') { animateTo({ k: 1, x: 0, y: 0 }, 320); }
+      else if (mode === 'full') {
+        if (document.fullscreenElement) { document.exitFullscreen(); }
+        else if (stage.requestFullscreen) { stage.requestFullscreen(); }
+      }
     });
 
     svg.addEventListener('wheel', function (e) {
@@ -761,7 +763,6 @@
     var panning = false, moved = false, sx = 0, sy = 0, ox = 0, oy = 0;
     svg.addEventListener('pointerdown', function (e) {
       if (svg.dataset.noPan || e.button !== 0) return;
-      stopAuto();
       panning = true; moved = false;
       sx = e.clientX; sy = e.clientY; ox = cam.x; oy = cam.y;
     });
@@ -781,35 +782,7 @@
       if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; }
     }, true);
 
-    /* 自动运镜：缓慢推拉与漂移，离开页面自动停止 */
-    var autoTimer = null, t = 0;
-    function startAuto() {
-      t = 0;
-      tools.querySelector('.cam-auto').classList.add('on');
-      autoTimer = setInterval(function () {
-        if (!svg.isConnected) { stopAuto(); return; }
-        t += 0.045;
-        cam.k = 1.06 + 0.06 * Math.sin(t * 0.6);
-        cam.x = 10 * Math.sin(t * 0.4);
-        cam.y = 7 * Math.cos(t * 0.33);
-        apply();
-      }, 45);
-    }
-    function stopAuto() {
-      if (!autoTimer) return;
-      clearInterval(autoTimer);
-      autoTimer = null;
-      tools.querySelector('.cam-auto').classList.remove('on');
-    }
-
-    /* 入场运镜：轻微推近后回到正位 */
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      cam.k = 1.07;
-      apply();
-      animateTo({ k: 1, x: 0, y: 0 }, 650);
-    } else {
-      apply();
-    }
+    apply();
   }
   function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
   function tween(duration, onFrame, onDone) {
@@ -2049,34 +2022,6 @@
       explain: 'c² = ' + a + '² + ' + b + '² = ' + (a * a) + ' + ' + (b * b) + ' = ' + (c * c) + '，所以 c = ' + c + '。'
     };
   }
-  function genOdd() {
-    var n = randInt(3, 9), ans = 2 * n + 1;
-    var o = quizFrom(ans, [2 * n, n + 2]);
-    return {
-      prompt: '现在有 ' + n + '² = ' + (n * n) + ' 块组成的方阵，再往外包一层 L 形，需要准备几块？',
-      choices: o.choices, answer: o.answer,
-      explain: '第 ' + (n + 1) + ' 层是第 ' + (n + 1) + ' 个奇数：2 × ' + (n + 1) + ' − 1 = ' + ans + '，包完正好是 ' + (n + 1) + '² = ' + ((n + 1) * (n + 1)) + '。'
-    };
-  }
-  function genGauss() {
-    var n = randInt(10, 40), ans = n * (n + 1) / 2;
-    var o = quizFrom(ans, [n * (n - 1) / 2, ans + n]);
-    return {
-      prompt: '1 + 2 + ⋯ + ' + n + ' = ?',
-      choices: o.choices, answer: o.answer,
-      explain: '两份倒序相加，每列都是 ' + (n + 1) + '，共 ' + n + ' 列：' + n + ' × ' + (n + 1) + ' ÷ 2 = ' + ans + '。'
-    };
-  }
-  function genCube() {
-    var n = randInt(2, 7), tri = n * (n + 1) / 2, ans = tri * tri;
-    var sq = n * (n + 1) * (2 * n + 1) / 6;
-    var o = quizFrom(ans, [sq, ans - n * n * n]);
-    return {
-      prompt: '1³ + 2³ + ⋯ + ' + n + '³ = ?',
-      choices: o.choices, answer: o.answer,
-      explain: '立方和等于三角数的平方：(1 + 2 + ⋯ + ' + n + ')² = ' + tri + '² = ' + ans + '。选项里的 ' + sq + ' 是平方和，别记混了。'
-    };
-  }
 
   /* 展品 4：固定篱笆围出最大矩形 */
   function buildGarden(root) {
@@ -2182,8 +2127,6 @@
         ['算法入门', '循环累加 1 + 3 + 5 + ⋯ 是理解"求和公式可以少写循环"的第一个例子。']
       ],
       link: { label: '维基百科 · 平方数', href: 'https://zh.wikipedia.org/wiki/平方数' },
-      gameTitle: '下一层几块', gameRule: '方阵每包一层 L 形就变大一号，算出下一层需要多少块，共 5 题。',
-      build: function (root) { makeQuiz(root, genOdd); }
     },
     3: {
       apps: [
@@ -2192,8 +2135,6 @@
         ['日常总数', '楼层、座位、工时成等差变化时，首末配对算得最快。']
       ],
       link: { label: '维基百科 · 等差数列', href: 'https://zh.wikipedia.org/wiki/等差数列' },
-      gameTitle: '高斯速算', gameRule: '不敲计算器，用"两份倒序相加"算出 1 + 2 + ⋯ + n，共 5 题。',
-      build: function (root) { makeQuiz(root, genGauss); }
     },
     4: {
       apps: [
@@ -2212,8 +2153,6 @@
         ['数论趣事', '这个等式也叫尼科马库斯定理，是数学竞赛的常客。']
       ],
       link: { label: 'Wikipedia · Nicomachus’s theorem', href: 'https://en.wikipedia.org/wiki/Nicomachus%27s_theorem' },
-      gameTitle: '堆塔总数', gameRule: '利用"立方和 = 三角数的平方"，算出 1³ + 2³ + ⋯ + n³，共 5 题。',
-      build: function (root) { makeQuiz(root, genCube); }
     },
     6: {
       apps: [
@@ -2233,14 +2172,14 @@
   function extrasHtml(ex) {
     var x = EXTRAS[ex.id];
     if (!x) return '';
-    return '<section class="extras">' +
+    return '<section class="extras' + (x.build ? '' : ' single') + '">' +
       '<div class="apps"><h3>在哪里用得上</h3><ul>' +
       x.apps.map(function (a) { return '<li><strong>' + a[0] + '</strong>' + a[1] + '</li>'; }).join('') +
       '</ul>' + (x.links || [x.link]).map(function (l) {
         return '<a class="ext-link" href="' + l.href + '" target="_blank" rel="noopener">延伸阅读：' + l.label + ' ↗</a>';
       }).join('<br>') + '</div>' +
-      '<div class="game"><h3>小游戏 · ' + x.gameTitle + '</h3>' +
-      '<p class="game-rule">' + x.gameRule + '</p><div class="game-root"></div></div>' +
+      (x.build ? '<div class="game"><h3>小游戏 · ' + x.gameTitle + '</h3>' +
+      '<p class="game-rule">' + x.gameRule + '</p><div class="game-root"></div></div>' : '') +
       '</section>';
   }
 
@@ -2305,6 +2244,13 @@
     activeCleanup = ex.init($('#view-exhibit')) || null;
     var extra = EXTRAS[ex.id];
     if (extra && extra.build) extra.build($('.game-root', $('#view-exhibit')));
+    /* 点击舞台直接推进演示（展品 1 已有点击切换、展品 4 是拖拽区） */
+    if (ex.id !== 1 && ex.id !== 4) {
+      var playBtn = $('#view-exhibit [id$="-play"]');
+      if (playBtn) {
+        $('.stage', $('#view-exhibit')).addEventListener('click', function () { playBtn.click(); });
+      }
+    }
   }
 
   function route() {
@@ -2339,7 +2285,22 @@
     }
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && !modal.hidden) closeAbout();
+    if (e.key === 'Escape' && !modal.hidden) { closeAbout(); return; }
+    if (e.target && e.target.closest && e.target.closest('input, textarea, select')) return;
+    var m = /^#\/p\/(\d+)$/.exec(location.hash);
+    if (!m) return;
+    var idx = EXHIBITS.findIndex(function (x) { return x.id === Number(m[1]); });
+    if (idx < 0) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      var step = e.key === 'ArrowRight' ? 1 : EXHIBITS.length - 1;
+      location.hash = '#/p/' + EXHIBITS[(idx + step) % EXHIBITS.length].id;
+    } else if (e.key === 'Escape') {
+      location.hash = '#/';
+    } else if (e.code === 'Space') {
+      var pb = $('#view-exhibit [id$="-play"]');
+      if (pb) { e.preventDefault(); pb.click(); }
+    }
   });
 
   window.addEventListener('hashchange', route);
