@@ -280,15 +280,15 @@
   .card-thumb *{transform-box:fill-box;transform-origin:center}
   .card[href="#/p/1"] .card-thumb polygon{animation:idleSpin 16s ease-in-out infinite}
   @keyframes idleSpin{0%,100%{transform:rotate(0deg)}50%{transform:rotate(9deg)}}
-  .card[href="#/p/2"] .card-thumb rect,
+  .card[href="#/p/2"] .card-thumb path,
   .card[href="#/p/5"] .card-thumb rect{animation:idlePulse 4s ease-in-out infinite}
-  .card[href="#/p/2"] .card-thumb rect:nth-child(3n),
+  .card[href="#/p/2"] .card-thumb path:nth-child(3n),
   .card[href="#/p/5"] .card-thumb rect:nth-child(3n){animation-delay:.9s}
-  .card[href="#/p/2"] .card-thumb rect:nth-child(4n),
+  .card[href="#/p/2"] .card-thumb path:nth-child(4n),
   .card[href="#/p/5"] .card-thumb rect:nth-child(4n){animation-delay:1.7s}
   @keyframes idlePulse{0%,100%{opacity:.6}50%{opacity:1}}
-  .card[href="#/p/3"] .card-thumb circle{animation:idlePulse 3.4s ease-in-out infinite}
-  .card[href="#/p/3"] .card-thumb circle:nth-child(4n){animation-delay:1.1s}
+  .card[href="#/p/3"] .card-thumb path{animation:idlePulse 3.4s ease-in-out infinite}
+  .card[href="#/p/3"] .card-thumb path:nth-child(2n){animation-delay:1.1s}
   .card[href="#/p/4"] .card-thumb svg{animation:idleBreath 7s ease-in-out infinite}
   @keyframes idleBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
   .card[href="#/p/6"] .card-thumb rect{animation:idlePulse 5s ease-in-out infinite}
@@ -1040,262 +1040,329 @@
   }
 
   /* =========================================================
-     展品 2：奇数和 · L 形生长
+     展品 2：圆面积 · 扇形重排
      ========================================================= */
-  function initOdd(root) {
+  function initCircle(root) {
     var stage = $('.stage', root);
-    var svg = SVG(stage, '0 0 400 400', '奇数和的 L 形生长示意图');
+    var svg = SVG(stage, '0 0 420 420', '圆被切成扇形并重新排成矩形，说明圆面积的示意图');
     var g = E('g', {}, svg);
-    var n = 7, p = 7, cancel = null;
-    var cells = [], layerLabels = [], hoverLayer = 0, lastM = -1;
     var note = $('.stage-note', root);
+
+    var CX = 210, CY = 205, R = 110;
+    var TWO = Math.PI * 2;
+    var BAND = CY - R / 2;
+    var COLORS = ['#a86a14', '#c98a2a'];
+    var SEG = 6;
+    var slices = 32, p = 0, cancel = null;
+    var wedges = [], dimLine = null, dimTicks = [], dimLabel = null;
 
     function build() {
       while (g.firstChild) g.removeChild(g.firstChild);
-      cells = []; layerLabels = [];
-      var box = 320;
-      var size = box / n;
-      var ox = (400 - box) / 2;
-      var oy = (400 - box) / 2;
-      for (var layer = 1; layer <= n; layer++) {
-        for (var j = 0; j < n; j++) {
-          for (var i = 0; i < n; i++) {
-            if (Math.max(i, j) !== layer - 1) continue;
-            var cx = ox + i * size + size / 2;
-            var cy = oy + (n - 1 - j) * size + size / 2;
-            var r = E('rect', {
-              rx: Math.max(1, size * 0.07),
-              fill: ODD_COLORS[layer - 1],
-              stroke: '#fffdf8',
-              'stroke-width': 1
-            }, g);
-            r._cx = cx; r._cy = cy; r._s = size - Math.max(1.6, size * 0.1); r._layer = layer;
-            var t = E('title', {}, r);
-            t.textContent = '第 ' + layer + ' 层：' + (2 * layer - 1) + ' 块';
-            cells.push(r);
-          }
+      wedges = []; dimTicks = [];
+      var delta = TWO / slices, half = delta / 2;
+      var w = 2 * R * Math.sin(half);
+      var span = (slices + 1) * w / 2;
+      var x0 = CX - span / 2 + w / 2;
+      for (var i = 0; i < slices; i++) {
+        var even = i % 2 === 0;
+        var beta = (i + 0.5) * delta;
+        var ax = x0 + i * w / 2;
+        var ay = even ? BAND + R : BAND;
+        var pts = [{ cx: CX, cy: CY, rx: ax, ry: ay }];
+        for (var k = 0; k <= SEG; k++) {
+          var a = -half + delta * k / SEG;
+          var cxp = CX + R * Math.sin(beta + a);
+          var cyp = CY - R * Math.cos(beta + a);
+          var lx = R * Math.sin(a), ly = -R * Math.cos(a);
+          pts.push({
+            cx: cxp, cy: cyp,
+            rx: ax + (even ? lx : -lx),
+            ry: ay + (even ? ly : -ly)
+          });
         }
-        var lbl = E('text', {
-          x: ox + (layer - 1) * size + size / 2,
-          y: oy + (n - layer) * size + size / 2,
-          'text-anchor': 'middle', 'dominant-baseline': 'central',
-          class: 'svg-tri-num', 'font-size': Math.max(9, size * 0.34).toFixed(1)
-        }, g);
-        lbl.textContent = 2 * layer - 1;
-        lbl._layer = layer;
-        layerLabels.push(lbl);
+        var el = E('polygon', { fill: COLORS[i % 2], stroke: 'none' }, g);
+        el._pts = pts;
+        wedges.push(el);
       }
-      lastM = -1;
-      paint();
+      dimLine = E('line', { stroke: '#8a8478', 'stroke-width': 1, opacity: 0 }, g);
+      for (var t = 0; t < 2; t++) dimTicks.push(E('line', { stroke: '#8a8478', 'stroke-width': 1, opacity: 0 }, g));
+      dimLabel = E('text', {
+        'text-anchor': 'middle', class: 'svg-value', 'font-size': 11.5, fill: '#8a8478', opacity: 0
+      }, g);
+      dimLabel.textContent = '宽 ≈ πr';
+      dimLine._span = span;
+      layout();
     }
 
-    function paint() {
-      cells.forEach(function (r) {
-        var vis = clamp(p - (r._layer - 1), 0, 1);
-        if (vis <= 0) {
-          r.setAttribute('opacity', 0);
-          r.setAttribute('width', 0);
-          r.setAttribute('height', 0);
-          return;
-        }
-        var s = r._s * (0.6 + 0.4 * vis);
-        var op = vis;
-        if (hoverLayer && r._layer !== hoverLayer) op *= 0.25;
-        r.setAttribute('opacity', op.toFixed(3));
-        r.setAttribute('x', (r._cx - s / 2).toFixed(2));
-        r.setAttribute('y', (r._cy - s / 2).toFixed(2));
-        r.setAttribute('width', s.toFixed(2));
-        r.setAttribute('height', s.toFixed(2));
+    function layout() {
+      wedges.forEach(function (el) {
+        el.setAttribute('points', el._pts.map(function (q) {
+          return (q.cx + (q.rx - q.cx) * p).toFixed(2) + ',' + (q.cy + (q.ry - q.cy) * p).toFixed(2);
+        }).join(' '));
       });
-      layerLabels.forEach(function (lbl) {
-        var vis = clamp(p - (lbl._layer - 1), 0, 1);
-        var op = vis > 0.98 ? 1 : 0;
-        if (hoverLayer && lbl._layer !== hoverLayer) op *= 0.25;
-        lbl.setAttribute('opacity', op.toFixed(3));
+      var span = dimLine._span;
+      var o = clamp((p - 0.82) / 0.18, 0, 1);
+      var dy = BAND + R + 30;
+      dimLine.setAttribute('x1', (CX - span / 2).toFixed(2));
+      dimLine.setAttribute('x2', (CX + span / 2).toFixed(2));
+      dimLine.setAttribute('y1', dy);
+      dimLine.setAttribute('y2', dy);
+      dimLine.setAttribute('opacity', o.toFixed(3));
+      dimTicks[0].setAttribute('x1', (CX - span / 2).toFixed(2));
+      dimTicks[0].setAttribute('x2', (CX - span / 2).toFixed(2));
+      dimTicks[1].setAttribute('x1', (CX + span / 2).toFixed(2));
+      dimTicks[1].setAttribute('x2', (CX + span / 2).toFixed(2));
+      dimTicks.forEach(function (t) {
+        t.setAttribute('y1', dy - 5);
+        t.setAttribute('y2', dy + 5);
+        t.setAttribute('opacity', o.toFixed(3));
       });
+      dimLabel.setAttribute('x', CX);
+      dimLabel.setAttribute('y', dy - 10);
+      dimLabel.setAttribute('opacity', o.toFixed(3));
       readout();
     }
 
     function readout() {
-      var m = clamp(Math.floor(p + 1e-6), 0, n);
-      if (m === lastM) return;
-      lastM = m;
-      var value, sub;
-      if (m === 0) {
-        value = '从 1 个方块开始';
-        sub = '第 1 层只有 1 块，本身就是一个 1 × 1 的正方形。';
-      } else {
-        var terms = [];
-        for (var k = 1; k <= m; k++) terms.push(2 * k - 1);
-        value = (m <= 5 ? terms.join(' + ') : terms.slice(0, 3).join(' + ') + ' + ⋯ + ' + (2 * m - 1)) + ' = ' + (m * m);
-        sub = m < n
-          ? '再包一层要 ' + (2 * m + 1) + ' 块，正好把 ' + m + ' × ' + m + ' 撑成 ' + (m + 1) + ' × ' + (m + 1) + '。'
-          : '包完第 ' + n + ' 层正好是 ' + n + ' × ' + n + ' = ' + (n * n) + ' 块，所以前 ' + n + ' 个奇数之和就是 ' + n + '²。';
-      }
+      var area = Math.PI * R * R;
       $('.readout', root).innerHTML =
-        '<p class="readout-title">每包一层，就多加一个奇数</p>' +
-        '<p class="formula">1 + 3 + 5 + ⋯ + (2n − 1) = n²</p>' +
-        '<p class="readout-value">' + value + '</p>' +
-        '<p class="readout-sub">' + sub + '</p>';
-      if (m === 0) note.textContent = '点「逐层生长」，或用 +1 层一层一层看：每个 L 形外壳上的数字就是它用掉的方块数。';
-      else if (m < n) note.textContent = '现在是 ' + m + ' × ' + m + '。外面这层 L 形用了 ' + (2 * m - 1) + ' 块，正好是第 ' + m + ' 个奇数。';
-      else note.textContent = '每一层都是下一个奇数，合起来刚好是一个 n × n 的正方形——这就是前 n 个奇数之和等于 n²。';
+        '<p class="readout-title">切成扇形，重新拼一遍</p>' +
+        '<p class="formula">S = πr²</p>' +
+        '<p class="readout-value">' + slices + ' 块扇形 → 高 r，宽 ≈ πr</p>' +
+        '<p class="readout-sub">拼出来的图形近似一块矩形：高是半径 r，底边约等于半个圆周 πr，所以面积 ≈ πr × r = ' + area.toFixed(0) +
+        '（这里 r = ' + R + '）。扇形越多，边缘越平直，就越接近真正的矩形。</p>';
+      if (p < 0.05) note.textContent = '点「展开成矩形」，或者慢慢拖「展开进度」：扇形会一边转动一边落到位置上。';
+      else if (p > 0.95) note.textContent = '拼好了：上下两排各占一半的弧，合起来是整条圆周；高度始终是半径。矩形面积就是 πr²。';
+      else note.textContent = '扇形正在一边转身一边归位——注意每一块的弧最后都躺到了上边或下边。';
     }
 
-    function setN(v) {
-      n = clamp(v, 1, 12);
-      var sn = $('#ex2-n', root);
-      sn.value = n;
-      $('#ex2-n-v', root).textContent = n;
+    var sn = $('#ex2-n', root), on = $('#ex2-n-v', root);
+    var st = $('#ex2-t', root), ot = $('#ex2-t-v', root);
+    sn.addEventListener('input', function () {
+      slices = Number(sn.value);
+      on.textContent = slices;
       if (cancel) { cancel(); cancel = null; }
-      hoverLayer = 0;
-      p = n;
       build();
-    }
-
-    $('#ex2-n', root).addEventListener('input', function () { setN(Number(this.value)); });
+    });
+    st.addEventListener('input', function () {
+      if (cancel) { cancel(); cancel = null; }
+      p = Number(st.value) / 100;
+      ot.textContent = Math.round(p * 100) + '%';
+      layout();
+    });
     $('#ex2-play', root).addEventListener('click', function () {
       if (cancel) cancel();
-      p = 0; paint();
-      cancel = tween(Math.max(1000, n * 260), function (v) {
-        p = v * n;
-        paint();
+      p = 0; st.value = 0; ot.textContent = '0%'; layout();
+      cancel = tween(1500, function (v) {
+        p = v;
+        st.value = Math.round(v * 100);
+        ot.textContent = Math.round(v * 100) + '%';
+        layout();
       }, function () { cancel = null; });
     });
     $('#ex2-reset', root).addEventListener('click', function () {
       if (cancel) { cancel(); cancel = null; }
-      p = 0; paint();
+      p = 0; st.value = 0; ot.textContent = '0%';
+      layout();
     });
-    $('#ex2-minus', root).addEventListener('click', function () { setN(n - 1); });
-    $('#ex2-plus', root).addEventListener('click', function () { setN(n + 1); });
-    g.addEventListener('pointerover', function (e) {
-      if (e.target && e.target._layer) { hoverLayer = e.target._layer; paint(); }
-    });
-    g.addEventListener('pointerleave', function () { hoverLayer = 0; paint(); });
 
     build();
     return function () { if (cancel) cancel(); };
   }
 
   /* =========================================================
-     展品 3：前 n 个自然数和 · 双三角拼矩形
+     展品 3：三角形内角和 · 三个角拼成直线
      ========================================================= */
-  function initSum(root) {
+  function initTriSum(root) {
     var stage = $('.stage', root);
-    var n = 5, t = 0, cancel = null;
-    var svg = null, gA, gB, gRect, bDots = [], rectOutline = null, rectLabel = null, geo = null;
-    var aCount = null, centerLabel = null, note = $('.stage-note', root);
+    var svg = SVG(stage, '0 0 420 430', '把三角形的三个角拼到同一条直线上，说明内角和为 180 度');
+    svg.style.touchAction = 'none';
+    svg.dataset.noPan = '1';
 
-    function build() {
-      while (stage.firstChild) stage.removeChild(stage.firstChild);
-      var PAD = 18;
-      var u = Math.min((380 - PAD * 2) / (n + 1), (380 - PAD * 2) / (2 * n + 0.8));
-      var W = (n + 1) * u + PAD * 2;
-      var H = (2 * n + 0.8) * u + PAD * 2;
-      var top = PAD + (n + 0.8) * u;
-      geo = { u: u, top: top, cx: PAD + n * u / 2, cy: top + n * u / 2 };
+    var gTri = E('g', {}, svg);
+    var gWedge = E('g', {}, svg);
+    var note = $('.stage-note', root);
+    var COLORS = ['#c9772f', '#2f7f74', '#7d5896'];
+    var NAMES = ['A', 'B', 'C'];
+    var V = [{ x: 108, y: 214 }, { x: 322, y: 214 }, { x: 196, y: 76 }];
+    var APEX = { x: 210, y: 360 }, RS = 128, RC = 26;
+    var p = 1, cancel = null, dragIdx = -1;
+    var tri = null, handles = [], cornerArcs = [], cornerLabels = [], wedges = [];
+    var baseLine = null, baseLabel = null;
+    var angles = [];
 
-      svg = SVG(stage, '0 0 ' + W.toFixed(1) + ' ' + H.toFixed(1), '前 n 个自然数之和的双三角拼合示意图');
-      gRect = E('g', {}, svg);
-      gA = E('g', {}, svg);
-      gB = E('g', {}, svg);
-
-      rectOutline = E('rect', {
-        x: PAD, y: top, width: (n + 1) * u, height: n * u,
-        fill: 'none', stroke: INK, 'stroke-width': 1, 'stroke-dasharray': '5 5', opacity: 0
-      }, gRect);
-      rectLabel = E('text', {
-        x: PAD + (n + 1) * u / 2, y: top - 9, 'text-anchor': 'middle',
-        class: 'svg-note', opacity: 0
-      }, gRect);
-      rectLabel.textContent = '每行 ' + (n + 1) + ' 个 × ' + n + ' 行 = ' + (n * (n + 1));
-
-      aCount = E('text', {
-        x: PAD + n * u - 4, y: top + 14, 'text-anchor': 'end',
-        class: 'svg-value', fill: 'var(--accent)', 'font-size': 13
-      }, gA);
-      aCount.textContent = '1+2+⋯+' + n + ' = ' + (n * (n + 1) / 2);
-      centerLabel = E('text', {
-        x: PAD + (n + 1) * u / 2, y: top + n * u / 2, 'text-anchor': 'middle',
-        'dominant-baseline': 'central', class: 'svg-value', fill: 'var(--accent)',
-        'font-size': Math.max(14, u * 0.7).toFixed(1), opacity: 0
-      }, gRect);
-      centerLabel.textContent = n + ' × ' + (n + 1) + ' = ' + (n * (n + 1));
-
-      bDots = [];
-      for (var r = 0; r < n; r++) {
-        for (var c = 0; c <= r; c++) {
-          var x = PAD + (c + 0.5) * u;
-          var y = top + (r + 0.5) * u;
-          E('circle', { cx: x, cy: y, r: (u * 0.34).toFixed(2), fill: 'var(--accent)', 'fill-opacity': 0.92 }, gA);
-          var d = E('circle', {
-            cx: x, cy: y, r: (u * 0.34).toFixed(2),
-            fill: '#9aa6c9', 'fill-opacity': 0.95, stroke: '#fffdf8', 'stroke-width': 1
-          }, gB);
-          d._x = x; d._y = y;
-          bDots.push(d);
-        }
+    function compute() {
+      var out = [];
+      for (var i = 0; i < 3; i++) {
+        var a = V[(i + 1) % 3], b = V[(i + 2) % 3], c = V[i];
+        var ux = a.x - c.x, uy = a.y - c.y;
+        var vx = b.x - c.x, vy = b.y - c.y;
+        var lu = Math.sqrt(ux * ux + uy * uy), lv = Math.sqrt(vx * vx + vy * vy);
+        var deg = Math.acos(clamp((ux * vx + uy * vy) / (lu * lv), -1, 1)) * 180 / Math.PI;
+        var bis = Math.atan2(uy / lu + vy / lv, ux / lu + vx / lv) * 180 / Math.PI;
+        out.push({ deg: deg, bis: bis });
       }
-      draw();
-      readout();
+      angles = out;
+    }
+
+    function wedgePath(deg, r) {
+      var h = deg * Math.PI / 360;
+      var x1 = (-r * Math.sin(h)).toFixed(2);
+      var y1 = (-r * Math.cos(h)).toFixed(2);
+      var x2 = (r * Math.sin(h)).toFixed(2);
+      return 'M0 0 L' + x1 + ' ' + y1 + ' A' + r + ' ' + r + ' 0 0 1 ' + x2 + ' ' + y1 + ' Z';
+    }
+
+    function cornerArc(i) {
+      var c = V[i], a = angles[i];
+      var t0 = (a.bis - a.deg / 2) * Math.PI / 180;
+      var t1 = (a.bis + a.deg / 2) * Math.PI / 180;
+      var ax = c.x + RC * Math.cos(t0), ay = c.y + RC * Math.sin(t0);
+      var bx = c.x + RC * Math.cos(t1), by = c.y + RC * Math.sin(t1);
+      return 'M' + c.x + ' ' + c.y + ' L' + ax.toFixed(2) + ' ' + ay.toFixed(2) +
+        ' A' + RC + ' ' + RC + ' 0 0 1 ' + bx.toFixed(2) + ' ' + by.toFixed(2) + ' Z';
     }
 
     function draw() {
-      if (!geo) return;
-      var u = geo.u, Px = geo.cx, Py = geo.cy;
-      var ang = Math.PI * t;
-      var cosA = Math.cos(ang), sinA = Math.sin(ang);
-      var offX = u * t;
-      var offY = -(n + 0.8) * u * (1 - t);
-      bDots.forEach(function (d) {
-        var dx = d._x - Px, dy = d._y - Py;
-        var x = Px + cosA * dx - sinA * dy + offX;
-        var y = Py + sinA * dx + cosA * dy + offY;
-        d.setAttribute('cx', x.toFixed(2));
-        d.setAttribute('cy', y.toFixed(2));
-      });
-      var o = clamp((t - 0.55) / 0.45, 0, 1);
-      rectOutline.setAttribute('opacity', o.toFixed(3));
-      rectLabel.setAttribute('opacity', o.toFixed(3));
-      centerLabel.setAttribute('opacity', clamp((t - 0.9) / 0.1, 0, 1).toFixed(3));
-      aCount.setAttribute('opacity', clamp(1 - t * 1.5, 0, 1).toFixed(3));
+      compute();
+      tri.setAttribute('points', V.map(function (v) {
+        return v.x.toFixed(1) + ',' + v.y.toFixed(1);
+      }).join(' '));
+      var acc = 0;
+      for (var i = 0; i < 3; i++) {
+        var a = angles[i];
+        handles[i].setAttribute('cx', V[i].x.toFixed(2));
+        handles[i].setAttribute('cy', V[i].y.toFixed(2));
+        cornerArcs[i].setAttribute('d', cornerArc(i));
+        var rad = a.bis * Math.PI / 180;
+        cornerLabels[i].setAttribute('x', (V[i].x + Math.cos(rad) * (RC + 15)).toFixed(1));
+        cornerLabels[i].setAttribute('y', (V[i].y + Math.sin(rad) * (RC + 15)).toFixed(1));
+        cornerLabels[i].textContent = a.deg.toFixed(0) + '°';
 
-      var total = n * (n + 1) / 2;
-      if (t < 0.02) note.textContent = '深色、浅色两份阶梯一模一样，各有 ' + total + ' 个。点「旋转拼合」，看看浅色那份能补到哪里。';
-      else if (t > 0.98) note.textContent = '拼好后每行都是 ' + (n + 1) + ' 个、共 ' + n + ' 行，总数 ' + (n * (n + 1)) + '。两份一样多，所以一份就是 ' + (n * (n + 1)) + ' ÷ 2 = ' + total + '。';
-      else note.textContent = '浅色那份翻个身，长的那行补短的那行——阶梯的缺口正好互补。';
+        var el = wedges[i];
+        el.setAttribute('d', wedgePath(a.deg, RS));
+        var r0 = a.bis + 90;
+        var r1 = 270 + acc + a.deg / 2;
+        while (r1 - r0 > 180) r1 -= 360;
+        while (r0 - r1 > 180) r1 += 360;
+        var rot = r0 + (r1 - r0) * p;
+        var tx = V[i].x + (APEX.x - V[i].x) * p;
+        var ty = V[i].y + (APEX.y - V[i].y) * p;
+        var s = RC / RS + (1 - RC / RS) * p;
+        el.setAttribute('transform',
+          'translate(' + tx.toFixed(2) + ' ' + ty.toFixed(2) + ') rotate(' + rot.toFixed(2) +
+          ') scale(' + s.toFixed(4) + ')');
+        acc += a.deg;
+      }
+      var o = clamp((p - 0.5) / 0.5, 0, 1);
+      baseLine.setAttribute('d',
+        'M' + (APEX.x - RS * 1.12).toFixed(1) + ' ' + APEX.y + ' L' + (APEX.x + RS * 1.12).toFixed(1) + ' ' + APEX.y);
+      baseLine.setAttribute('opacity', o.toFixed(3));
+      baseLabel.setAttribute('opacity', o.toFixed(3));
+      readout();
     }
 
     function readout() {
-      var total = n * (n + 1) / 2;
+      var d = angles.map(function (a) { return a.deg; });
+      var sum = d[0] + d[1] + d[2];
       $('.readout', root).innerHTML =
-        '<p class="readout-title">长的补短的，每行一样多</p>' +
-        '<p class="formula">1 + 2 + ⋯ + n = <span class="frac"><span class="num">n(n+1)</span><span class="den">2</span></span></p>' +
-        '<p class="readout-value">1 + 2 + ⋯ + ' + n + ' = ' + total + '</p>' +
-        '<p class="readout-sub">两份各 ' + total + ' 个，合成 ' + n + ' 行 × ' + (n + 1) + ' 列 = ' + (n * (n + 1)) + ' 个，所以一份是 ' + (n * (n + 1)) + ' ÷ 2 = ' + total + '。</p>';
+        '<p class="readout-title">三个角搬个家，刚好铺平</p>' +
+        '<p class="formula">∠A + ∠B + ∠C = 180°</p>' +
+        '<p class="readout-value">' + d[0].toFixed(1) + '° + ' + d[1].toFixed(1) + '° + ' + d[2].toFixed(1) + '° = ' + sum.toFixed(1) + '°</p>' +
+        '<p class="readout-sub">拖动三角形的任意顶点：三个角一直在变，可它们拼到同一条直线上时，总是正好铺满半个平面——不多不少 180°。</p>';
+      if (dragIdx >= 0) note.textContent = '正在拖动顶点 ' + NAMES[dragIdx] + '：三个角的大小都在变，但三者之和始终是 180°。';
+      else if (p > 0.95) note.textContent = '三段扇形正好铺满一条直线：A、B、C 三个角加起来就是 180°。拖动顶点再看，结果不会变。';
+      else if (p < 0.05) note.textContent = '三个角还留在三角形上。点「拼成直线」，看它们怎样搬下去。';
+      else note.textContent = '三个角正在搬向下面那条直线……';
     }
 
-    var sn = $('#ex3-n', root), on = $('#ex3-n-v', root);
-    var st = $('#ex3-t', root), ot = $('#ex3-t-v', root);
-    sn.addEventListener('input', function () {
-      n = Number(sn.value);
-      on.textContent = n;
-      if (cancel) { cancel(); cancel = null; }
-      t = 0; st.value = 0; ot.textContent = '0%';
-      build();
+    function build() {
+      tri = E('polygon', {
+        fill: 'none', stroke: '#2b2d2b', 'stroke-width': 1.6, 'stroke-linejoin': 'round'
+      }, gTri);
+      for (var i = 0; i < 3; i++) {
+        cornerArcs.push(E('path', {
+          fill: COLORS[i], 'fill-opacity': 0.55, stroke: COLORS[i], 'stroke-width': 1
+        }, gTri));
+        cornerLabels.push(E('text', {
+          class: 'svg-value', 'font-size': 11.5, 'text-anchor': 'middle', 'dominant-baseline': 'central'
+        }, gTri));
+        var hd = E('circle', {
+          r: 9, fill: '#fffdf8', stroke: COLORS[i], 'stroke-width': 2.4, cursor: 'grab'
+        }, gTri);
+        hd._i = i;
+        handles.push(hd);
+        var wd = E('path', {
+          fill: COLORS[i], 'fill-opacity': 0.82, stroke: '#f6f2e9', 'stroke-width': 1
+        }, gWedge);
+        wd._i = i;
+        wedges.push(wd);
+      }
+      baseLine = E('path', { fill: 'none', stroke: '#2b2d2b', 'stroke-width': 1.6, opacity: 0 }, gWedge);
+      baseLabel = E('text', {
+        class: 'svg-value', 'font-size': 12, 'text-anchor': 'middle', fill: '#8a8478', opacity: 0
+      }, gWedge);
+      baseLabel.textContent = '一条直线 = 180°';
+      baseLabel.setAttribute('x', APEX.x);
+      baseLabel.setAttribute('y', APEX.y + 26);
+      draw();
+    }
+
+    function toLocal(evt) {
+      var pt = svg.createSVGPoint();
+      pt.x = evt.clientX; pt.y = evt.clientY;
+      var m = svg.getScreenCTM();
+      if (!m) return null;
+      var q = pt.matrixTransform(m.inverse());
+      var cam = svg._cam || { k: 1, x: 0, y: 0 };
+      return { x: (q.x - cam.x) / cam.k, y: (q.y - cam.y) / cam.k };
+    }
+
+    svg.addEventListener('pointerdown', function (e) {
+      var q = toLocal(e);
+      if (!q) return;
+      var best = -1, bd = 24;
+      V.forEach(function (v, i) {
+        var d = Math.sqrt((v.x - q.x) * (v.x - q.x) + (v.y - q.y) * (v.y - q.y));
+        if (d < bd) { bd = d; best = i; }
+      });
+      if (best < 0) return;
+      dragIdx = best;
+      try { svg.setPointerCapture(e.pointerId); } catch (err) { }
+      draw();
     });
+    svg.addEventListener('pointermove', function (e) {
+      if (dragIdx < 0) return;
+      var q = toLocal(e);
+      if (!q) return;
+      var v = V[dragIdx];
+      var ox = v.x, oy = v.y;
+      v.x = clamp(q.x, 56, 364);
+      v.y = clamp(q.y, 46, 268);
+      var area = Math.abs(V[0].x * (V[1].y - V[2].y) + V[1].x * (V[2].y - V[0].y) + V[2].x * (V[0].y - V[1].y)) / 2;
+      if (area < 2600) { v.x = ox; v.y = oy; return; }
+      draw();
+    });
+    function endDrag() {
+      if (dragIdx < 0) return;
+      dragIdx = -1;
+      draw();
+    }
+    svg.addEventListener('pointerup', endDrag);
+    svg.addEventListener('pointercancel', endDrag);
+
+    var st = $('#ex3-t', root), ot = $('#ex3-t-v', root);
     st.addEventListener('input', function () {
       if (cancel) { cancel(); cancel = null; }
-      t = Number(st.value) / 100;
-      ot.textContent = Math.round(t * 100) + '%';
+      p = Number(st.value) / 100;
+      ot.textContent = Math.round(p * 100) + '%';
       draw();
     });
     $('#ex3-play', root).addEventListener('click', function () {
       if (cancel) cancel();
-      t = 0; st.value = 0; ot.textContent = '0%';
-      draw();
-      cancel = tween(1500, function (v) {
-        t = v;
+      p = 0; st.value = 0; ot.textContent = '0%'; draw();
+      cancel = tween(1300, function (v) {
+        p = v;
         st.value = Math.round(v * 100);
         ot.textContent = Math.round(v * 100) + '%';
         draw();
@@ -1303,7 +1370,7 @@
     });
     $('#ex3-reset', root).addEventListener('click', function () {
       if (cancel) { cancel(); cancel = null; }
-      t = 0; st.value = 0; ot.textContent = '0%';
+      p = 0; st.value = 0; ot.textContent = '0%';
       draw();
     });
 
@@ -1593,42 +1660,43 @@
     },
     {
       id: 2,
-      title: '奇数和 · L 形生长',
+      title: '圆面积 · 扇形重排',
       tag: '核心展品',
-      brief: '1 + 3 + 5 + ⋯ + (2n − 1) = n²',
-      lead: '先摆 1 个方块，再用 3 个、5 个、7 个……依次贴成 L 形外壳包住它。每包一层，正方形就长大一格。',
-      shortDesc: '看 L 形外壳一层层把正方形撑大。',
+      brief: 'S = πr²',
+      lead: '把圆切成许多细扇形，让它们一个朝上一个朝下地错开排列，圆就摊成一块矩形：高是半径 r，底边约等于半个圆周 πr。',
+      shortDesc: '把圆切成扇形，摊平后就成矩形。',
       accent: '#c08a2e',
-      note: '滑动 n，或点击「逐层生长」：第 k 层的方块数正是第 k 个奇数。',
+      note: '拖动「展开进度」，或点「展开成矩形」：扇形会一边转动一边落到位置上。把扇形数调大，边缘会更平直。',
       controls:
-        '<div class="control-row"><label for="ex2-n">层数 n</label><input id="ex2-n" type="range" min="1" max="12" step="1" value="7"><output id="ex2-n-v">7</output></div>' +
-        '<div class="btn-row"><button type="button" class="btn" id="ex2-play">逐层生长</button><button type="button" class="btn ghost" id="ex2-reset">清空</button><button type="button" class="btn small ghost" id="ex2-minus">−1 层</button><button type="button" class="btn small ghost" id="ex2-plus">+1 层</button></div>',
+        '<div class="control-row"><label for="ex2-n">扇形数</label><input id="ex2-n" type="range" min="8" max="64" step="4" value="32"><output id="ex2-n-v">32</output></div>' +
+        '<div class="control-row"><label for="ex2-t">展开进度</label><input id="ex2-t" type="range" min="0" max="100" step="1" value="0"><output id="ex2-t-v">0%</output></div>' +
+        '<div class="btn-row"><button type="button" class="btn" id="ex2-play">展开成矩形</button><button type="button" class="btn ghost" id="ex2-reset">回到圆</button></div>',
       proof:
-        '<p><strong>归纳论证：</strong>n = 1 时只有 1 块，1 = 1²，成立。假设已有 n² 块，下一层是包住它的 L 形外壳，由 (n + 1)² − n² = 2n + 1 块组成，恰好是下一个奇数，总数变为 (n + 1)²。</p>' +
-        '<p>所以对任意正整数 n，前 n 个奇数之和恰为 n²。图中每一层的方块数就是该层的奇数。</p>' +
-        '<p class="ref">出处：无字证明经典图示 [1][4]。</p>',
-      thumb: thumbOdd,
-      init: initOdd
+        '<p><strong>重排论证：</strong>把圆等分成 2m 块扇形，交错着排成一排：m 块弧朝上、m 块弧朝下，彼此恰好咬合。每块扇形的弧长为 2πr / 2m = πr / m，m 块弧拼成一条底边，长约 m × πr / m = πr；每块的高都是半径 r。</p>' +
+        '<p>拼出的图形面积不变，形状却越来越接近底 πr、高 r 的矩形。扇形越细，弧形边越接近直线，于是 S = πr · r = πr²。</p>' +
+        '<p class="ref">出处：圆面积的无字证明（经典图示）。</p>',
+      thumb: thumbCircle,
+      init: initCircle
     },
     {
       id: 3,
-      title: '前 n 个自然数和 · 双三角拼矩形',
+      title: '三角形内角和 · 三个角拼平',
       tag: '核心展品',
-      brief: '1 + 2 + ⋯ + n = n(n+1)/2',
-      lead: '两份相同的阶梯形点阵，把其中一份旋转 180° 翻进另一份，恰好拼成一个 n 行、(n+1) 列的矩形 —— 总和就是矩形点数的一半。',
-      shortDesc: '把第二份阶梯翻转落入，恰好补成矩形。',
-      accent: '#4a5f9e',
-      note: '点击「旋转拼合」，或用进度滑杆慢慢看第二份阶梯翻转、下落、补进缺口。',
+      brief: '∠A + ∠B + ∠C = 180°',
+      lead: '拖动三角形任意一个顶点，三个角都在变。可把它们搬到同一条直线上时，总是恰好铺满半个平面 —— 不多不少 180°。',
+      shortDesc: '拖一拖顶点，三个角总能拼成直线。',
+      accent: '#3a6ea5',
+      note: '直接拖动三角形的三个顶点；点「拼成直线」把三个角搬下来，看它们怎样正好铺满。',
       controls:
-        '<div class="control-row"><label for="ex3-n">n</label><input id="ex3-n" type="range" min="1" max="10" step="1" value="5"><output id="ex3-n-v">5</output></div>' +
-        '<div class="control-row"><label for="ex3-t">拼合进度</label><input id="ex3-t" type="range" min="0" max="100" step="1" value="0"><output id="ex3-t-v">0%</output></div>' +
-        '<div class="btn-row"><button type="button" class="btn" id="ex3-play">旋转拼合</button><button type="button" class="btn ghost" id="ex3-reset">重置</button></div>',
+        '<div class="control-row"><label for="ex3-t">拼合进度</label><input id="ex3-t" type="range" min="0" max="100" step="1" value="100"><output id="ex3-t-v">100%</output></div>' +
+        '<div class="btn-row"><button type="button" class="btn" id="ex3-play">拼成直线</button><button type="button" class="btn ghost" id="ex3-reset">回到三角形</button></div>' +
+        '<p class="control-hint">三个顶点都能直接拖动，角的大小会随之改变。</p>',
       proof:
-        '<p><strong>拼合论证：</strong>设 S = 1 + 2 + ⋯ + n。两份阶梯形点阵点数相同，拼成 n 行、(n + 1) 列的矩形后，每行点数相同，矩形共 n(n + 1) 个点，故 S = n(n + 1)/2。</p>' +
-        '<p>换个写法：2S = (1 + n) + (2 + (n − 1)) + ⋯ + (n + 1) = n(n + 1)，这正是「倒序相加」。</p>' +
-        '<p class="ref">出处：前 n 个自然数求和的无字证明 [9][10]。</p>',
-      thumb: thumbSum,
-      init: initSum
+        '<p><strong>平行线论证：</strong>过顶点 C 作 AB 的平行线。由内错角相等，∠A 与 ∠B 分别等于该平行线与 CA、CB 延长线所成的角。这三个角正好是直线上的三个邻角，合起来是一个平角，即 180°。</p>' +
+        '<p>图中的做法更直接：把三个角剪下来平移到同一点，它们拼出的扇形正好铺满一条直线 —— 这就是「内角和 = 180°」的无字版本。</p>' +
+        '<p class="ref">出处：三角形内角和的无字证明（经典图示）。</p>',
+      thumb: thumbTriSum,
+      init: initTriSum
     },
     {
       id: 4,
@@ -1708,30 +1776,38 @@
       '</svg>';
   }
 
-  function thumbOdd() {
-    var u = 21, ox = 18, oy = 18, out = '';
-    for (var r = 0; r < 4; r++) {
-      for (var c = 0; c < 4; c++) {
-        var k = Math.max(r, c);
-        out += '<rect x="' + (ox + c * u) + '" y="' + (oy + r * u) + '" width="' + (u - 2) + '" height="' + (u - 2) +
-          '" fill="' + ODD_COLORS[k] + '" stroke="#fffdf8" stroke-width="1"/>';
-      }
+  function thumbCircle() {
+    var out = '', cx = 60, cy = 40, R = 31, n = 8;
+    for (var i = 0; i < n; i++) {
+      var a0 = (i / n) * Math.PI * 2, a1 = ((i + 1) / n) * Math.PI * 2;
+      out += '<path d="M' + cx + ' ' + cy +
+        ' L' + (cx + R * Math.cos(a0)).toFixed(2) + ' ' + (cy + R * Math.sin(a0)).toFixed(2) +
+        ' A' + R + ' ' + R + ' 0 0 1 ' + (cx + R * Math.cos(a1)).toFixed(2) + ' ' + (cy + R * Math.sin(a1)).toFixed(2) +
+        ' Z" fill="' + (i % 2 ? '#dcae54' : '#b8791f') + '" stroke="#fffdf8" stroke-width=".8"/>';
+    }
+    for (var k = 0; k < 9; k++) {
+      var top = k % 2 ? 6 : 0;
+      out += '<path d="M' + (27 + k * 7.4).toFixed(2) + ' ' + (92 + top) + ' h6.6 v' + (22 - top) + ' h-6.6 z" fill="' +
+        (k % 2 ? '#dcae54' : '#b8791f') + '" stroke="#fffdf8" stroke-width=".8"/>';
     }
     return '<svg viewBox="0 0 120 120" aria-hidden="true">' + out + '</svg>';
   }
 
-  function thumbSum() {
-    var n = 4, u = 18, ox = 14, oy = 22, out = '';
-    out += '<rect x="' + ox + '" y="' + oy + '" width="' + ((n + 1) * u) + '" height="' + (n * u) +
-      '" fill="none" stroke="' + INK + '" stroke-width="1" stroke-dasharray="4 3" opacity=".55"/>';
-    for (var r = 0; r < n; r++) {
-      for (var c = 0; c <= r; c++) {
-        out += '<circle cx="' + (ox + (c + 0.5) * u) + '" cy="' + (oy + (r + 0.5) * u) + '" r="6" fill="#4a5f9e"/>';
-      }
-      for (var c2 = r + 1; c2 <= n; c2++) {
-        out += '<circle cx="' + (ox + (c2 + 0.5) * u) + '" cy="' + (oy + (r + 0.5) * u) + '" r="6" fill="#9aa6c9"/>';
-      }
+  function thumbTriSum() {
+    var r = 26, apexX = 60, apexY = 100, out = '';
+    out += '<polygon points="26,64 100,64 56,20" fill="none" stroke="' + INK + '" stroke-width="1.5" stroke-linejoin="round"/>';
+    var cols = ['#c9772f', '#2f7f74', '#7d5896'];
+    var degs = [58, 62, 60];
+    var start = 180;
+    for (var i = 0; i < 3; i++) {
+      var t0 = start * Math.PI / 180, t1 = (start + degs[i]) * Math.PI / 180;
+      out += '<path d="M' + apexX + ' ' + apexY +
+        ' L' + (apexX + r * Math.cos(t0)).toFixed(2) + ' ' + (apexY + r * Math.sin(t0)).toFixed(2) +
+        ' A' + r + ' ' + r + ' 0 0 1 ' + (apexX + r * Math.cos(t1)).toFixed(2) + ' ' + (apexY + r * Math.sin(t1)).toFixed(2) +
+        ' Z" fill="' + cols[i] + '" fill-opacity=".85" stroke="#fffdf8" stroke-width=".8"/>';
+      start += degs[i];
     }
+    out += '<line x1="14" y1="' + apexY + '" x2="106" y2="' + apexY + '" stroke="' + INK + '" stroke-width="1.3"/>';
     return '<svg viewBox="0 0 120 120" aria-hidden="true">' + out + '</svg>';
   }
 
@@ -2122,19 +2198,19 @@
     },
     2: {
       apps: [
-        ['方阵与队列', '每往外扩一圈就多一排加一列，人数、花盆、地砖都这么算。'],
-        ['逐层堆放', '货架、看台、梯田一层层外扩时，新增量总是相邻的奇数。'],
-        ['算法入门', '循环累加 1 + 3 + 5 + ⋯ 是理解"求和公式可以少写循环"的第一个例子。']
+        ['车轮与齿轮', '轮子滚一圈走过的距离是 2πr；两个齿轮的齿数与半径成正比，传动比由此而来。'],
+        ['披萨与圆盘', '直径大一号，面积按平方变多——同一道「πr²」决定了大小份差多少。'],
+        ['镜头与靶纸', '光圈面积、雷达扫描范围、圆形靶面的用料估算，都要回到 πr²。']
       ],
-      link: { label: '维基百科 · 平方数', href: 'https://zh.wikipedia.org/wiki/平方数' },
+      link: { label: '维基百科 · 圆的面积', href: 'https://zh.wikipedia.org/wiki/圆的面积' },
     },
     3: {
       apps: [
-        ['高斯的课堂', '1 加到 100 的经典故事：倒序配对，每列都是 101。'],
-        ['梯形面积', '两个一样的梯形倒扣成平行四边形，(上底 + 下底) × 高 ÷ 2 由此而来。'],
-        ['日常总数', '楼层、座位、工时成等差变化时，首末配对算得最快。']
+        ['三角桁架', '桥梁与屋顶的三角桁架靠固定的内角和闭合受力方向，才不会越受力越变形。'],
+        ['测量与放样', '量出两条边和夹角，整个三角形的第三边与另两角就随之确定。'],
+        ['多边形内角和', '任意多边形都能剖成三角形，(n − 2) × 180° 的公式正由此推出。']
       ],
-      link: { label: '维基百科 · 等差数列', href: 'https://zh.wikipedia.org/wiki/等差数列' },
+      link: { label: '维基百科 · 三角形', href: 'https://zh.wikipedia.org/wiki/三角形' },
     },
     4: {
       apps: [
@@ -2245,7 +2321,7 @@
     var extra = EXTRAS[ex.id];
     if (extra && extra.build) extra.build($('.game-root', $('#view-exhibit')));
     /* 点击舞台直接推进演示（展品 1 已有点击切换、展品 4 是拖拽区） */
-    if (ex.id !== 1 && ex.id !== 4) {
+    if (ex.id !== 1 && ex.id !== 3 && ex.id !== 4) {
       var playBtn = $('#view-exhibit [id$="-play"]');
       if (playBtn) {
         $('.stage', $('#view-exhibit')).addEventListener('click', function () { playBtn.click(); });
