@@ -309,6 +309,38 @@
   @keyframes litPop{0%{transform:scale(.85)}60%{transform:scale(1.07)}100%{transform:scale(1)}}
   .svg-tri-num{transition:opacity .3s ease}
 
+  /* ---------- 应用场景与小游戏 ---------- */
+  .extras{display:grid;grid-template-columns:1fr 1.15fr;gap:26px;margin:30px 0 10px}
+  .apps,.game{border:1px solid var(--line);background:var(--paper-2);border-radius:12px;padding:20px 22px}
+  .apps h3,.game h3{margin:0 0 12px;font-size:16px}
+  .apps ul{margin:0 0 12px;padding-left:18px;font-size:13.5px;line-height:1.8;color:#5c574c}
+  .apps li{margin-bottom:8px}
+  .apps strong{color:var(--accent);margin-right:8px;font-weight:600}
+  .ext-link{font-size:12.5px;color:var(--accent);text-decoration:none;border-bottom:1px solid transparent}
+  .ext-link:hover{border-bottom-color:var(--accent)}
+  .game-rule{margin:0 0 14px;font-size:12.5px;color:var(--muted)}
+  .quiz-head{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:10px}
+  .quiz-figure,.garden-figure{background:var(--paper);border:1px solid var(--line);border-radius:8px;margin-bottom:10px}
+  .quiz-svg{display:block;width:100%;height:auto;max-height:230px}
+  .qs{font-size:13px;fill:var(--ink)}
+  .quiz-prompt{font-size:14.5px;margin:6px 0 12px;line-height:1.7}
+  .quiz-options{display:flex;gap:10px;flex-wrap:wrap}
+  .quiz-opt{
+    flex:1;min-width:70px;padding:10px 0;font-size:17px;font-variant-numeric:tabular-nums;
+    border:1px solid var(--line);background:var(--paper);border-radius:8px;cursor:pointer;
+    transition:transform .15s ease,border-color .15s ease,background .15s ease;
+  }
+  .quiz-opt:hover:not(:disabled){border-color:var(--accent);transform:translateY(-2px)}
+  .quiz-opt.correct{border-color:#4c5a40;background:#e6edde;color:#3d4a33}
+  .quiz-opt.wrong{border-color:#b3562f;background:#f7e6dc;color:#9c4a28}
+  .quiz-opt:disabled{cursor:default}
+  .quiz-feedback{font-size:13px;line-height:1.75;color:#5c574c;margin:12px 0}
+  .quiz-feedback .ok{color:#4c5a40}
+  .quiz-feedback .no{color:#b3562f}
+  .quiz-score{font-size:38px;color:var(--accent);margin:8px 0}
+  .btn.small{padding:5px 14px;font-size:12.5px}
+  @media(max-width:960px){.extras{grid-template-columns:1fr}}
+
   /* ---------- 响应式 ---------- */
   @media (max-width:1020px){
     .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1544,6 +1576,296 @@
       '</section>';
   }
 
+  /* =========================================================
+     展品延伸：应用场景与小游戏
+     ========================================================= */
+  function randInt(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function shuffle(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+  function quizFrom(correct, wrongs) {
+    var opts = shuffle([String(correct)].concat(wrongs.map(String)));
+    return { choices: opts, answer: opts.indexOf(String(correct)) };
+  }
+
+  /* 五题闯关的选择题引擎 */
+  function makeQuiz(root, gen) {
+    var TOTAL = 5, round = 0, score = 0;
+    function next() {
+      if (round >= TOTAL) { finish(); return; }
+      round++;
+      var q = gen(round);
+      root.innerHTML =
+        '<div class="quiz-head"><span>第 ' + round + ' / ' + TOTAL + ' 题</span><span>已答对 ' + score + '</span></div>' +
+        (q.svg ? '<div class="quiz-figure">' + q.svg + '</div>' : '') +
+        '<p class="quiz-prompt">' + q.prompt + '</p>' +
+        '<div class="quiz-options">' + q.choices.map(function (c, i) {
+          return '<button type="button" class="quiz-opt" data-i="' + i + '">' + c + '</button>';
+        }).join('') + '</div>' +
+        '<p class="quiz-feedback"></p>';
+      var opts = root.querySelectorAll('.quiz-opt');
+      Array.prototype.forEach.call(opts, function (btn) {
+        btn.addEventListener('click', function () {
+          var i = Number(btn.dataset.i), ok = i === q.answer;
+          if (ok) score++;
+          Array.prototype.forEach.call(opts, function (b, j) {
+            b.disabled = true;
+            if (j === q.answer) b.classList.add('correct');
+            else if (j === i) b.classList.add('wrong');
+          });
+          root.querySelector('.quiz-feedback').innerHTML =
+            (ok ? '<strong class="ok">答对了。</strong>' : '<strong class="no">再想一下。</strong>') + q.explain;
+          var nb = document.createElement('button');
+          nb.type = 'button';
+          nb.className = 'btn small quiz-next';
+          nb.textContent = round >= TOTAL ? '看成绩' : '下一题';
+          nb.addEventListener('click', next);
+          root.appendChild(nb);
+        });
+      });
+    }
+    function finish() {
+      root.innerHTML =
+        '<p class="quiz-score">' + score + ' / ' + TOTAL + '</p>' +
+        '<p class="quiz-feedback">' + (score === TOTAL ? '满分！这条定理已经是你的了。' : score >= 3 ? '不错，再玩一轮冲满分。' : '回到上面的图形再拖一拖，会更有感觉。') + '</p>';
+      var again = document.createElement('button');
+      again.type = 'button';
+      again.className = 'btn';
+      again.textContent = '再玩一次';
+      again.addEventListener('click', function () { round = 0; score = 0; next(); });
+      root.appendChild(again);
+    }
+    next();
+  }
+
+  function triSvg(a, b) {
+    return '<svg viewBox="0 0 200 140" class="quiz-svg">' +
+      '<path d="M40 112 L40 28 L172 112 Z" fill="var(--accent)" fill-opacity=".1" stroke="var(--accent)" stroke-width="1.6"/>' +
+      '<path d="M40 100 h12 v12" fill="none" stroke="var(--accent)" stroke-width="1.2"/>' +
+      '<text x="18" y="76" class="qs">' + a + '</text>' +
+      '<text x="98" y="132" class="qs">' + b + '</text>' +
+      '<text x="110" y="58" class="qs">c = ?</text></svg>';
+  }
+  function genPyth() {
+    var t = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15], [7, 24, 25], [12, 16, 20], [9, 40, 41]][randInt(0, 7)];
+    var a = t[0], b = t[1], c = t[2];
+    if (Math.random() < 0.5) { var tmp = a; a = b; b = tmp; }
+    var o = quizFrom(c, [c + 1, c - 2]);
+    return {
+      svg: triSvg(a, b),
+      prompt: '要放出直角：两条直角边 a = ' + a + '、b = ' + b + '，斜边 c 该取多长？',
+      choices: o.choices, answer: o.answer,
+      explain: 'c² = ' + a + '² + ' + b + '² = ' + (a * a) + ' + ' + (b * b) + ' = ' + (c * c) + '，所以 c = ' + c + '。'
+    };
+  }
+  function genOdd() {
+    var n = randInt(3, 9), ans = 2 * n + 1;
+    var o = quizFrom(ans, [2 * n, n + 2]);
+    return {
+      prompt: '现在有 ' + n + '² = ' + (n * n) + ' 块组成的方阵，再往外包一层 L 形，需要准备几块？',
+      choices: o.choices, answer: o.answer,
+      explain: '第 ' + (n + 1) + ' 层是第 ' + (n + 1) + ' 个奇数：2 × ' + (n + 1) + ' − 1 = ' + ans + '，包完正好是 ' + (n + 1) + '² = ' + ((n + 1) * (n + 1)) + '。'
+    };
+  }
+  function genGauss() {
+    var n = randInt(10, 40), ans = n * (n + 1) / 2;
+    var o = quizFrom(ans, [n * (n - 1) / 2, ans + n]);
+    return {
+      prompt: '1 + 2 + ⋯ + ' + n + ' = ?',
+      choices: o.choices, answer: o.answer,
+      explain: '两份倒序相加，每列都是 ' + (n + 1) + '，共 ' + n + ' 列：' + n + ' × ' + (n + 1) + ' ÷ 2 = ' + ans + '。'
+    };
+  }
+  function genCube() {
+    var n = randInt(2, 7), tri = n * (n + 1) / 2, ans = tri * tri;
+    var sq = n * (n + 1) * (2 * n + 1) / 6;
+    var o = quizFrom(ans, [sq, ans - n * n * n]);
+    return {
+      prompt: '1³ + 2³ + ⋯ + ' + n + '³ = ?',
+      choices: o.choices, answer: o.answer,
+      explain: '立方和等于三角数的平方：(1 + 2 + ⋯ + ' + n + ')² = ' + tri + '² = ' + ans + '。选项里的 ' + sq + ' 是平方和，别记混了。'
+    };
+  }
+
+  /* 展品 4：固定篱笆围出最大矩形 */
+  function buildGarden(root) {
+    var TOTAL = 3, S = 12, MAX = S * S / 4, round = 0, scores = [];
+    function play() {
+      round++;
+      root.innerHTML =
+        '<div class="quiz-head"><span>第 ' + round + ' / ' + TOTAL + ' 轮</span><span>a + b = ' + S + '</span></div>' +
+        '<div class="garden-figure"></div>' +
+        '<div class="control-row"><label>边长 a</label><input type="range" min="1" max="11" step="0.5" value="4"><output>4</output></div>' +
+        '<p class="quiz-feedback">面积 ab = <strong class="garden-area"></strong>，理论最大 ' + MAX + '（a = b = ' + S / 2 + '）</p>' +
+        '<button type="button" class="btn garden-ok">就这么围</button>';
+      var input = root.querySelector('input'), out = root.querySelector('output');
+      enhanceRanges(root);
+      function draw() {
+        var a = parseFloat(input.value), b = S - a, k = 120 / S;
+        out.textContent = a;
+        root.querySelector('.garden-area').textContent = a * b;
+        root.querySelector('.garden-figure').innerHTML =
+          '<svg viewBox="0 0 300 190" class="quiz-svg">' +
+          '<rect x="' + (150 - a * k / 2) + '" y="' + (85 - b * k / 2) + '" width="' + a * k + '" height="' + b * k + '" fill="var(--accent)" fill-opacity=".14" stroke="var(--accent)" stroke-width="1.6"/>' +
+          '<text x="150" y="' + (85 - b * k / 2 - 8) + '" text-anchor="middle" class="qs">a = ' + a + '</text>' +
+          '<text x="' + (150 + a * k / 2 + 8) + '" y="90" class="qs">b = ' + b + '</text></svg>';
+      }
+      input.addEventListener('input', draw);
+      draw();
+      root.querySelector('.garden-ok').addEventListener('click', function () {
+        var a = parseFloat(input.value), area = a * (S - a);
+        var pct = Math.round(area / MAX * 100);
+        scores.push(pct);
+        root.querySelector('.garden-ok').disabled = true;
+        input.disabled = true;
+        var msg = pct >= 99 ? '完美！a = b 时面积最大，这就是均值不等式。' : pct >= 90 ? '很接近了：把 a 再往 ' + S / 2 + ' 靠一点就更大。' : '还可以更大：两边越接近，面积越大。';
+        var p = document.createElement('p');
+        p.className = 'quiz-feedback';
+        p.innerHTML = '本轮围出 <strong>' + area + '</strong>，是最大值的 <strong>' + pct + '%</strong>。' + msg;
+        root.appendChild(p);
+        var nb = document.createElement('button');
+        nb.type = 'button';
+        nb.className = 'btn small';
+        nb.textContent = round >= TOTAL ? '看成绩' : '再围一块';
+        nb.addEventListener('click', function () { if (round >= TOTAL) finish(); else play(); });
+        root.appendChild(nb);
+      });
+    }
+    function finish() {
+      var avg = Math.round(scores.reduce(function (s, x) { return s + x; }, 0) / scores.length);
+      root.innerHTML = '<p class="quiz-score">' + avg + '%</p>' +
+        '<p class="quiz-feedback">三轮平均达到理论最大面积的 ' + avg + '%。' + (avg >= 99 ? '正方形围法已经被你掌握了。' : '秘诀只有一句：让 a 和 b 一样长。') + '</p>';
+      var again = document.createElement('button');
+      again.type = 'button';
+      again.className = 'btn';
+      again.textContent = '再玩一次';
+      again.addEventListener('click', function () { round = 0; scores = []; play(); });
+      root.appendChild(again);
+    }
+    play();
+  }
+
+  /* 展品 6：数出被点亮的立方体 */
+  function hexFigure(lit) {
+    var R3 = Math.sqrt(3), ax = [R3, 0], ay = [R3 / 2, 1.5], K = 2;
+    var scale = 24, cx0 = 150, cy0 = 118;
+    var shades = ['#cfdcc9', '#98b39a', '#68896f'];
+    var s = '<svg viewBox="0 0 300 240" class="quiz-svg">';
+    for (var i = -K; i <= K; i++) {
+      for (var j = -K; j <= K; j++) {
+        if (Math.max(Math.abs(i), Math.abs(j), Math.abs(i + j)) > K) continue;
+        var on = !!lit[i + ':' + j];
+        var c = [i * ax[0] + j * ay[0], i * ax[1] + j * ay[1]];
+        var vs = [];
+        for (var v = 0; v < 6; v++) {
+          var ang = (30 + 60 * v) * Math.PI / 180;
+          vs.push([c[0] + Math.cos(ang), c[1] + Math.sin(ang)]);
+        }
+        for (var o = 0; o < 3; o++) {
+          var pts = [c, vs[2 * o], vs[2 * o + 1], vs[(2 * o + 2) % 6]].map(function (pt) {
+            return (cx0 + pt[0] * scale).toFixed(2) + ',' + (cy0 - pt[1] * scale).toFixed(2);
+          }).join(' ');
+          s += '<polygon points="' + pts + '" fill="' + (on ? shades[o] : '#ece7db') + '" stroke="' + (on ? '#5d7a64' : '#c9c2b2') + '" stroke-width=".8"/>';
+        }
+      }
+    }
+    return s + '</svg>';
+  }
+  function genHex() {
+    var keys = [];
+    for (var i = -2; i <= 2; i++) for (var j = -2; j <= 2; j++) {
+      if (Math.max(Math.abs(i), Math.abs(j), Math.abs(i + j)) <= 2) keys.push(i + ':' + j);
+    }
+    var k = randInt(5, 12), lit = {};
+    shuffle(keys).slice(0, k).forEach(function (key) { lit[key] = true; });
+    var o = quizFrom(k, [k + 1, k - 1]);
+    return {
+      svg: hexFigure(lit),
+      prompt: '灰色是尚未点亮的铺砖：图里已经点亮了多少个立方体？',
+      choices: o.choices, answer: o.answer,
+      explain: '每个立方体都有顶、左、右三块面，按组数即可：共 ' + k + ' 个，也就是 ' + (3 * k) + ' 块彩色菱形。'
+    };
+  }
+
+  var EXTRAS = {
+    1: {
+      apps: [
+        ['工地放线', '木工和泥瓦匠用 3-4-5 的绳结三角形，不用量角器就能放出标准直角。'],
+        ['地图与导航', '直线距离、航线规划、游戏里角色的移动距离，都是 c = √(a² + b²)。'],
+        ['屏幕与行李', '显示器、行李箱标称的几英寸，量的正是对角线。']
+      ],
+      link: { label: '维基百科 · 勾股定理', href: 'https://zh.wikipedia.org/wiki/勾股定理' },
+      gameTitle: '放线挑战', gameRule: '已知两条直角边，选出正确的斜边长度，共 5 题。',
+      build: function (root) { makeQuiz(root, genPyth); }
+    },
+    2: {
+      apps: [
+        ['方阵与队列', '每往外扩一圈就多一排加一列，人数、花盆、地砖都这么算。'],
+        ['逐层堆放', '货架、看台、梯田一层层外扩时，新增量总是相邻的奇数。'],
+        ['算法入门', '循环累加 1 + 3 + 5 + ⋯ 是理解"求和公式可以少写循环"的第一个例子。']
+      ],
+      link: { label: '维基百科 · 平方数', href: 'https://zh.wikipedia.org/wiki/平方数' },
+      gameTitle: '下一层几块', gameRule: '方阵每包一层 L 形就变大一号，算出下一层需要多少块，共 5 题。',
+      build: function (root) { makeQuiz(root, genOdd); }
+    },
+    3: {
+      apps: [
+        ['高斯的课堂', '1 加到 100 的经典故事：倒序配对，每列都是 101。'],
+        ['梯形面积', '两个一样的梯形倒扣成平行四边形，(上底 + 下底) × 高 ÷ 2 由此而来。'],
+        ['日常总数', '楼层、座位、工时成等差变化时，首末配对算得最快。']
+      ],
+      link: { label: '维基百科 · 等差数列', href: 'https://zh.wikipedia.org/wiki/等差数列' },
+      gameTitle: '高斯速算', gameRule: '不敲计算器，用"两份倒序相加"算出 1 + 2 + ⋯ + n，共 5 题。',
+      build: function (root) { makeQuiz(root, genGauss); }
+    },
+    4: {
+      apps: [
+        ['围地与装箱', '周长固定的矩形里正方形面积最大；表面积固定时，越接近正方体越省料。'],
+        ['投资收益', '多年收益率要看几何平均，它永不超过算术平均，波动越大差距越明显。'],
+        ['平均速度', '等距离的往返两段路，整体速度不会超过两段速度的算术平均。']
+      ],
+      link: { label: '维基百科 · 均值不等式', href: 'https://zh.wikipedia.org/wiki/均值不等式' },
+      gameTitle: '围出最大菜地', gameRule: '篱笆总长固定：拖动滑杆分配两边，让面积尽量接近理论最大值，共 3 轮。',
+      build: buildGarden
+    },
+    5: {
+      apps: [
+        ['堆垛与仓储', '一层层变大的立方堆，总块数恰好是三角数的平方。'],
+        ['级数与复杂度', '三重循环的总次数估计，常常就落在立方和公式上。'],
+        ['数论趣事', '这个等式也叫尼科马库斯定理，是数学竞赛的常客。']
+      ],
+      link: { label: 'Wikipedia · Nicomachus’s theorem', href: 'https://en.wikipedia.org/wiki/Nicomachus%27s_theorem' },
+      gameTitle: '堆塔总数', gameRule: '利用"立方和 = 三角数的平方"，算出 1³ + 2³ + ⋯ + n³，共 5 题。',
+      build: function (root) { makeQuiz(root, genCube); }
+    },
+    6: {
+      apps: [
+        ['等距游戏', '《纪念碑谷》与等距视角 RPG 的地图，都是这三种菱形的组合。'],
+        ['视错觉艺术', '埃舍尔与不可能图形，利用的正是三种朝向被大脑读成了立体。'],
+        ['瓷砖与织物', '伊斯兰几何、六边形地砖与编织纹理里，同一套拼接反复出现。']
+      ],
+      link: { label: '维基百科 · 等轴测投影', href: 'https://zh.wikipedia.org/wiki/等轴测投影' },
+      gameTitle: '数立方体', gameRule: '只有一部分立方体被点亮，数出图中有多少个，共 5 题。',
+      build: function (root) { makeQuiz(root, genHex); }
+    }
+  };
+
+  function extrasHtml(ex) {
+    var x = EXTRAS[ex.id];
+    if (!x) return '';
+    return '<section class="extras">' +
+      '<div class="apps"><h3>在哪里用得上</h3><ul>' +
+      x.apps.map(function (a) { return '<li><strong>' + a[0] + '</strong>' + a[1] + '</li>'; }).join('') +
+      '</ul><a class="ext-link" href="' + x.link.href + '" target="_blank" rel="noopener">延伸阅读：' + x.link.label + ' ↗</a></div>' +
+      '<div class="game"><h3>小游戏 · ' + x.gameTitle + '</h3>' +
+      '<p class="game-rule">' + x.gameRule + '</p><div class="game-root"></div></div>' +
+      '</section>';
+  }
+
   function renderExhibit(ex) {
     var idx = EXHIBITS.indexOf(ex);
     var prev = EXHIBITS[(idx + EXHIBITS.length - 1) % EXHIBITS.length];
@@ -1569,6 +1891,7 @@
       '<details class="proof"><summary>严格证明 · 出处</summary><div class="proof-body">' + ex.proof + '</div></details>' +
       '</aside>' +
       '</div>' +
+      extrasHtml(ex) +
       '<nav class="exhibit-nav"><a href="#/p/' + prev.id + '">← ' + prev.title + '</a><a href="#/p/' + next.id + '">' + next.title + ' →</a></nav>' +
       '</div>' +
       '</article>';
@@ -1598,6 +1921,8 @@
     enhanceRanges($('#view-exhibit'));
     window.scrollTo(0, 0);
     activeCleanup = ex.init($('#view-exhibit')) || null;
+    var extra = EXTRAS[ex.id];
+    if (extra && extra.build) extra.build($('.game-root', $('#view-exhibit')));
   }
 
   function route() {
