@@ -1,0 +1,17 @@
+# Trae 工作区配置与上传附件
+.trae/
+
+# 编辑器与 IDE
+.vscode/
+.idea/
+*.swp
+
+# 操作系统生成文件
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# 临时与日志文件
+*.tmp
+*.temp
+*.log
