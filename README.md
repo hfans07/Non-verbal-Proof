@@ -4,7 +4,7 @@
 
 六件经典的无字证明（Proofs Without Words），全部做成可交互的 SVG 演示：拖动、滑杆、点击，图形跟着手实时变化。单 HTML 文件、零依赖、断网可玩。
 
-**[在线预览](https://hfans07.github.io/Non-verbal-Proof/)** · **[项目介绍页](intro.html)** · **[六件展品](https://hfans07.github.io/Non-verbal-Proof/#/p/1)**
+**[在线预览](https://hfans07.github.io/Non-verbal-Proof/)** · **[项目介绍页](https://hfans07.github.io/Non-verbal-Proof/intro.html)** · **[六件展品](https://hfans07.github.io/Non-verbal-Proof/#/p/1)**
 
 ---
 
