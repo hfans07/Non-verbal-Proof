@@ -1,269 +1,319 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>项目介绍 · 看得见的证明</title>
-<meta name="description" content="看得见的证明：一座可以动手玩的数学证明美术馆。六件无字证明展品，原生 SVG 绘制、单文件离线可玩。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>项目介绍 · 看得见的证明（无字证明交互画廊）</title>
+<meta name="description" content="看得见的证明 · 无字证明交互画廊项目介绍：设计理念、六大交互展品、技术架构与教育价值。">
 <style>
-  *,*::before,*::after{box-sizing:border-box}
   :root{
-    --paper:#0a1128;--paper2:#101c40;--ink:#eaf4ff;--muted:#b3c9e8;
-    --line:rgba(110,180,255,.26);--accent:#29c5ff;--accent2:#8ef1ff;
+    --paper:#f6f2e9;
+    --paper-2:#fffdf8;
+    --ink:#23262b;
+    --muted:#7a7468;
+    --line:#ddd5c6;
+    --accent:#b3562f;
+    --teal:#2f7f74;
   }
+  *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{
-    margin:0;color:var(--ink);
-    font:16px/1.75 "Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
-    background:
-      radial-gradient(1100px 520px at 85% -10%,rgba(41,197,255,.20),transparent 60%),
-      radial-gradient(800px 500px at -10% 100%,rgba(64,110,255,.16),transparent 60%),
-      linear-gradient(160deg,#0a1128 0%,#0c1734 45%,#0a1128 100%);
-    background-attachment:fixed;
+    margin:0;color:var(--ink);background-color:var(--paper);
+    background-image:radial-gradient(rgba(35,38,43,.045) 1px, transparent 1px);
+    background-size:24px 24px;
+    font:16px/1.8 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
   }
-  body::before{
-    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
-    background:repeating-linear-gradient(115deg,rgba(120,200,255,.045) 0 2px,transparent 2px 26px);
-  }
-  a{color:var(--accent);text-decoration:none}
-  a:hover{color:#fff}
-  .wrap{position:relative;z-index:1;width:min(1080px,92vw);margin:0 auto}
+  h1,h2,h3,.serif{font-family:"Songti SC","Noto Serif SC",Georgia,"Times New Roman",serif}
+  a{color:inherit}
+  .wrap{width:min(1080px,100% - 48px);margin:0 auto}
 
-  /* 顶栏 */
-  .top{position:sticky;top:0;z-index:5;backdrop-filter:blur(8px);
-    background:rgba(8,15,36,.82);border-bottom:1px solid var(--line)}
-  .top .wrap{display:flex;align-items:center;gap:14px;height:62px}
-  .brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:800;font-style:italic;letter-spacing:.02em}
-  .brand i{width:22px;height:22px;border:2px solid var(--accent);display:block;
-    clip-path:polygon(0 0,100% 0,100% 72%,72% 100%,0 100%)}
-  .top nav{margin-left:auto;display:flex;gap:20px;font-size:14px}
-  .top nav a{color:var(--muted)}
-  .top nav a:hover{color:var(--accent2)}
-  @media (max-width:720px){.top nav{display:none}}
+  /* 顶部导航 */
+  .top-bar{
+    position:sticky;top:0;z-index:20;background:rgba(246,242,233,.92);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .top-bar .wrap{display:flex;align-items:center;justify-content:space-between;height:62px;gap:16px}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+  .brand-mark{
+    width:30px;height:30px;border:1px solid var(--ink);border-radius:2px;
+    display:grid;place-items:center;font-family:"Songti SC",Georgia,serif;font-size:15px;
+  }
+  .brand-text{font-family:"Songti SC",Georgia,serif;font-size:16.5px;letter-spacing:.05em}
+  .nav-links{display:flex;align-items:center;gap:18px;font-size:13.5px;color:#5c574c}
+  .nav-links a{text-decoration:none}
+  .nav-links a:hover{color:var(--accent)}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    font:inherit;font-size:14px;line-height:1.2;padding:10px 20px;border:1px solid var(--ink);
+    background:var(--ink);color:var(--paper-2);border-radius:2px;cursor:pointer;text-decoration:none;
+    transition:transform .18s ease,background .2s,color .2s;
+  }
+  .btn:hover{transform:translateY(-1px);background:var(--accent);border-color:var(--accent)}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:#c9c0ae}
+  .btn.ghost:hover{background:var(--ink);color:var(--paper-2);border-color:var(--ink)}
 
   /* Hero */
-  .hero{padding:72px 0 44px}
-  .kicker{color:var(--accent2);letter-spacing:.22em;font-size:12px;margin:0 0 18px;font-weight:700}
-  h1{margin:0 0 18px;font-size:clamp(38px,6.4vw,66px);line-height:1.06;font-style:italic;font-weight:800;letter-spacing:.01em;
-    text-shadow:0 0 34px rgba(41,197,255,.35)}
-  h1 em{color:var(--accent2);font-style:italic}
-  .lead{font-size:clamp(16px,2.1vw,19px);color:var(--muted);max-width:60ch;margin:0 0 30px}
-  .cta{display:flex;flex-wrap:wrap;gap:14px}
-  .btn{
-    display:inline-block;padding:13px 26px;font-weight:700;letter-spacing:.03em;color:#04122b;
-    background:linear-gradient(120deg,#159fd8,#29c5ff);
-    clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);
-    transition:box-shadow .2s ease,transform .2s ease;
-  }
-  .btn:hover{color:#04122b;box-shadow:0 0 22px rgba(41,197,255,.5);transform:translateY(-1px)}
-  .btn.ghost{background:rgba(41,197,255,.08);color:var(--accent2);border:1px solid var(--line);font-weight:600}
-  .btn.ghost:hover{color:#fff;box-shadow:0 0 16px rgba(41,197,255,.25)}
+  .hero{padding:68px 0 54px;border-bottom:1px solid var(--line)}
+  .kicker{font-size:11.5px;letter-spacing:.2em;color:#98613f;margin:0 0 14px;text-transform:uppercase}
+  .hero h1{font-size:clamp(34px,5vw,56px);line-height:1.18;margin:0 0 18px;font-weight:600}
+  .hero h1 em{font-style:normal;color:var(--accent);position:relative}
+  .hero h1 em::after{content:"";position:absolute;left:0;right:0;bottom:.06em;height:.08em;background:rgba(179,86,47,.28)}
+  .hero-lead{font-size:17px;color:#4f4b43;max-width:44em;margin:0 0 24px}
+  .pill-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+  .pill{font-size:12.5px;padding:4px 12px;border:1px solid #d5ccba;border-radius:999px;color:#5c574c;background:rgba(255,253,248,.7)}
+  .cta-row{display:flex;flex-wrap:wrap;gap:12px}
 
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);
-    margin:52px 0 0;border:1px solid var(--line)}
-  .stats div{background:#0c1734;padding:20px 18px}
-  .stats b{display:block;font-size:30px;font-style:italic;color:#fff;line-height:1.2}
-  .stats span{font-size:13px;color:var(--muted)}
-  @media (max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}}
+  /* 数据概览条 */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:34px 0;border-bottom:1px solid var(--line)}
+  .stat{background:var(--paper-2);border:1px solid var(--line);padding:18px 20px}
+  .stat strong{display:block;font-family:Georgia,"Songti SC",serif;font-size:28px;color:var(--accent);line-height:1.2;margin-bottom:4px}
+  .stat span{font-size:13px;color:#6b665c}
 
   /* 通用区块 */
-  section{padding:64px 0}
-  h2{margin:0 0 10px;font-size:clamp(24px,3.4vw,34px);font-style:italic;font-weight:800}
-  h2::before{content:"";display:inline-block;width:10px;height:22px;background:var(--accent);
-    margin-right:12px;transform:skewX(-12deg);vertical-align:-2px}
-  .sub{color:var(--muted);margin:0 0 34px;max-width:64ch}
-  .card{
-    background:linear-gradient(150deg,#13234d,#0d1834);border:1px solid var(--line);
-    clip-path:polygon(0 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%);
+  .sec{padding:52px 0;border-bottom:1px solid var(--line)}
+  .sec:last-of-type{border-bottom:0}
+  .sec-head{margin-bottom:28px}
+  .sec-head h2{font-size:26px;margin:0 0 8px;font-weight:600}
+  .sec-head p{margin:0;color:#6b665c;font-size:14.5px;max-width:46em}
+
+  /* 三层结构卡片 */
+  .tri-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .card{background:var(--paper-2);border:1px solid var(--line);padding:24px 22px}
+  .card-tag{font-size:11px;letter-spacing:.16em;color:var(--accent);margin:0 0 8px;text-transform:uppercase}
+  .card h3{font-size:19px;margin:0 0 10px;font-weight:600}
+  .card p{margin:0;font-size:14px;color:#514e46;line-height:1.75}
+
+  /* 六大展品清单 */
+  .ex-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+  .ex-item{
+    background:var(--paper-2);border:1px solid var(--line);border-left:3px solid var(--c,var(--accent));
+    padding:20px 22px;display:flex;flex-direction:column;gap:8px;
   }
-  .about{display:grid;grid-template-columns:1.15fr .85fr;gap:32px;align-items:start}
-  .about p{margin:0 0 16px;color:var(--muted)}
-  .about p strong{color:#fff}
-  .note{padding:22px;border-left:3px solid var(--accent);background:rgba(41,197,255,.07);color:var(--accent2);font-size:14.5px}
-  @media (max-width:820px){.about{grid-template-columns:1fr}}
+  .ex-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  .ex-num{font-family:Georgia,serif;font-size:12px;letter-spacing:.12em;color:var(--muted)}
+  .ex-title{margin:0;font-size:18px;font-weight:600}
+  .ex-formula{margin:0;font-family:Georgia,"Songti SC",serif;font-size:15.5px;color:var(--c,var(--accent))}
+  .ex-desc{margin:0;font-size:13.8px;color:#514e46;line-height:1.75}
+  .ex-meta{margin-top:auto;padding-top:8px;font-size:12px;color:#7a7468;border-top:1px dashed #e6dfd1}
 
-  /* 展品 */
-  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-  @media (max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
-  @media (max-width:600px){.grid{grid-template-columns:1fr}}
-  .item{padding:22px 20px 24px;position:relative;overflow:hidden;transition:transform .22s ease,box-shadow .22s ease,border-color .22s}
-  .item:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 12px 30px rgba(41,197,255,.2)}
-  .item .no{font-size:12px;letter-spacing:.2em;color:var(--accent2);font-weight:700}
-  .item h3{margin:6px 0 8px;font-size:18px;font-style:italic;color:#fff}
-  .item .f{font-family:"Cambria Math",Georgia,serif;font-size:15px;color:var(--accent2);margin:0 0 10px}
-  .item p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.65}
+  /* 体验与技术亮点 */
+  .feat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 28px}
+  .feat{display:flex;gap:14px;align-items:flex-start}
+  .feat-dot{
+    flex:0 0 auto;width:28px;height:28px;border:1px solid var(--accent);border-radius:50%;
+    display:grid;place-items:center;font-family:Georgia,serif;font-size:13px;color:var(--accent);margin-top:2px;
+  }
+  .feat h3{font-size:16px;margin:0 0 4px}
+  .feat p{margin:0;font-size:13.8px;color:#5c574c}
 
-  /* 三层 */
-  .layers{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-  @media (max-width:820px){.layers{grid-template-columns:1fr}}
-  .layer{padding:26px 22px}
-  .layer b{display:block;font-size:44px;font-style:italic;color:rgba(41,197,255,.35);line-height:1;margin-bottom:10px}
-  .layer h3{margin:0 0 8px;font-size:17px;color:#fff}
-  .layer p{margin:0;font-size:14px;color:var(--muted)}
+  /* 底部使用与引用 */
+  .usage-box{background:var(--paper-2);border:1px solid var(--line);padding:26px 28px;display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:center}
+  .usage-box h3{margin:0 0 8px;font-size:19px}
+  .usage-box p{margin:0 0 10px;font-size:14px;color:#514e46}
+  .code-pill{
+    display:inline-block;padding:4px 10px;background:#efe9db;border:1px solid #d5ccba;
+    font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12.5px;color:#3b3d38;border-radius:2px;
+  }
+  .foot{padding:28px 0 46px;font-size:12.5px;color:var(--muted);text-align:center}
 
-  /* 技术 */
-  .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
-  .chip{padding:6px 14px;font-size:13px;color:var(--accent2);background:rgba(41,197,255,.08);
-    border:1px solid var(--line);clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%)}
-  .tech{display:grid;grid-template-columns:1fr 1fr;gap:26px}
-  .tech ul{margin:0;padding-left:18px;color:var(--muted);font-size:14.5px}
-  .tech li{margin-bottom:10px}
-  .tech li strong{color:#fff}
-  @media (max-width:760px){.tech{grid-template-columns:1fr}}
-
-  /* 开始 */
-  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-  @media (max-width:820px){.steps{grid-template-columns:1fr}}
-  .step{padding:24px 22px}
-  .step h3{margin:0 0 8px;font-size:16px;color:#fff}
-  .step p{margin:0;font-size:14px;color:var(--muted)}
-  .step code{background:rgba(41,197,255,.1);color:var(--accent2);padding:1px 6px;font-size:13px}
-
-  footer{border-top:1px solid var(--line);padding:34px 0 46px;color:var(--muted);font-size:13.5px}
-  footer .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-  footer a{margin-left:auto}
-  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+  @media (max-width:860px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .tri-grid,.ex-grid,.feat-grid,.usage-box{grid-template-columns:1fr}
+  }
+  @media (max-width:600px){
+    .wrap{width:calc(100% - 32px)}
+    .nav-links{display:none}
+    .hero{padding:46px 0 38px}
+  }
 </style>
 </head>
 <body>
 
-<header class="top">
+<header class="top-bar">
   <div class="wrap">
-    <a class="brand" href="index.html"><i></i>看得见的证明</a>
-    <nav>
-      <a href="#exhibits">展品</a>
-      <a href="#layers">结构</a>
-      <a href="#tech">技术</a>
-      <a href="https://github.com/hfans07/Non-verbal-Proof" target="_blank" rel="noopener">GitHub</a>
+    <a class="brand" href="./index.html">
+      <span class="brand-mark">证</span>
+      <span class="brand-text">看得见的证明 · 项目介绍</span>
+    </a>
+    <nav class="nav-links" aria-label="页面导航">
+      <a href="#philosophy">设计理念</a>
+      <a href="#exhibits">六件展品</a>
+      <a href="#tech">交互与工程</a>
+      <a href="./index.html" class="btn">进入交互画廊 →</a>
     </nav>
   </div>
 </header>
 
-<main class="wrap">
-
-  <div class="hero">
-    <p class="kicker">PROOFS WITHOUT WORDS</p>
-    <h1>把数学证明<br><em>做成能上手的东西</em></h1>
-    <p class="lead">一座可以动手玩的数学证明美术馆。没有一行代数推导，拖一拖、转一转，勾股定理、圆面积、内角和就自己长出来给你看——看着看着就懂了，证明也完整留着。</p>
-    <div class="cta">
-      <a class="btn" href="index.html">进入画廊</a>
-      <a class="btn ghost" href="https://hfans07.github.io/Non-verbal-Proof/" target="_blank" rel="noopener">在线预览</a>
-      <a class="btn ghost" href="https://github.com/hfans07/Non-verbal-Proof" target="_blank" rel="noopener">查看源码</a>
-    </div>
-    <div class="stats">
-      <div><b>6</b><span>件可交互展品</span></div>
-      <div><b>3</b><span>层内容结构</span></div>
-      <div><b>1</b><span>个 HTML 文件</span></div>
-      <div><b>0</b><span>外部依赖</span></div>
-    </div>
-  </div>
-
-  <section id="why">
-    <h2>为什么做这个</h2>
-    <p class="sub">无字证明用一张图说清一个命题，比一页推导更容易记住；但它通常只展示一个特例，容易被误当成完整证明。</p>
-    <div class="about">
-      <div>
-        <p><strong>直观与严谨并不冲突。</strong>这个项目把两件事放在同一页：先让直觉跑起来，再让证明落地。每件展品都能拖、能滑、能重播，图形跟着你的手实时变化；而每页底部都留着一个折叠区，写着一般化论证与出处。</p>
-        <p><strong>为课堂和自学而做。</strong>老师可以直接投屏演示，学生可以自己反复试；不需要安装、不需要联网，双击就能打开，也适合发给别人。</p>
-        <p><strong>视觉上不将就。</strong>整站采用深海军蓝配电光青的斜切几何风格，粗斜体标题、速度线背景、卡片扫光与斜向揭幕转场——让数学演示也有做游戏的质感。</p>
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <p class="kicker">PROOFS WITHOUT WORDS · 数学教育向交互作品</p>
+      <h1>一座可以动手玩的<br><em>数学证明</em>美术馆</h1>
+      <p class="hero-lead">
+        不用背公式，也不靠冗长推导。把《数学写真集》里的经典“无字证明”搬进浏览器：拖一拖三角形、转一转点阵、滑一滑半圆分点，面积不变、结论自现。单 HTML 文件交付，零外部依赖，断网双击即可运行。
+      </p>
+      <div class="pill-row">
+        <span class="pill">单文件 · 零依赖</span>
+        <span class="pill">断网双击即玩</span>
+        <span class="pill">桌面 / 手机双端适配</span>
+        <span class="pill">原生 SVG + WebAudio</span>
+        <span class="pill">直觉 × 操作 × 严格证明</span>
       </div>
-      <div class="note">无字证明常被认为比代数推导更优雅，但它只证明了「看到的这一个」。所以这里每件展品都坚持三件事：动画建立直觉、操作亲手验证、折叠区给出严格证明。</div>
+      <div class="cta-row">
+        <a class="btn" href="./index.html">立即打开画廊体验 →</a>
+        <a class="btn ghost" href="#exhibits">浏览六件展品清单</a>
+      </div>
     </div>
   </section>
 
-  <section id="exhibits">
-    <h2>六件展品</h2>
-    <p class="sub">覆盖几何、代数与级数三类经典命题，每件都能动手，操作方式各不相同。</p>
-    <div class="grid">
-      <article class="item card">
-        <div class="no">01 · GEOMETRY</div>
-        <h3>勾股定理 · 弦图重排</h3>
-        <p class="f">a² + b² = c²</p>
-        <p>拖动 a、b 的比例，看四个直角三角形在斜正方形里重排，剩余面积始终相等。</p>
-      </article>
-      <article class="item card">
-        <div class="no">02 · AREA</div>
-        <h3>圆面积 · 扇形重排</h3>
-        <p class="f">S = πr²</p>
-        <p>把圆切成 8–64 块扇形，逐块转体落位拼成矩形：高是 r，宽约 πr。</p>
-      </article>
-      <article class="item card">
-        <div class="no">03 · ANGLE</div>
-        <h3>三角形内角和 · 三个角拼平</h3>
-        <p class="f">∠A + ∠B + ∠C = 180°</p>
-        <p>直接拖三个顶点，三个角实时变化，拼到同一条直线上永远正好铺满。</p>
-      </article>
-      <article class="item card">
-        <div class="no">04 · INEQUALITY</div>
-        <h3>均值不等式 · 半圆里的赛跑</h3>
-        <p class="f">(a + b) / 2 ≥ √(ab)</p>
-        <p>拖动直径上的分点，半圆半径永远不低于垂线段，等号成立瞬间高亮。</p>
-      </article>
-      <article class="item card">
-        <div class="no">05 · ALGEBRA</div>
-        <h3>立方和 · 三角形数的平方</h3>
-        <p class="f">1³ + 2³ + ⋯ + n³ = (1 + ⋯ + n)²</p>
-        <p>每一层 k³ 变成一块 L 形，逐块拼进大正方形，正好填满。</p>
-      </article>
-      <article class="item card">
-        <div class="no">06 · SERIES</div>
-        <h3>几何级数 · 无限细分</h3>
-        <p class="f">1/4 + 1/16 + ⋯ = 1/3</p>
-        <p>三色四等分递归细分，可切换对半分，看无限项如何收敛到一个确定值。</p>
-      </article>
+  <section class="wrap">
+    <div class="stats">
+      <div class="stat"><strong>6 件</strong><span>经典无字证明交互关卡</span></div>
+      <div class="stat"><strong>3 层</strong><span>直觉 · 操作 · 严谨结构</span></div>
+      <div class="stat"><strong>0 依赖</strong><span>无框架、无 CDN、离线可用</span></div>
+      <div class="stat"><strong>6 题型</strong><span>配套生活应用与闯关小游戏</span></div>
     </div>
   </section>
 
-  <section id="layers">
-    <h2>每件展品的三层</h2>
-    <p class="sub">从「看懂了」到「能证明」，中间隔着两小步。</p>
-    <div class="layers">
-      <div class="layer card"><b>01</b><h3>直觉层</h3><p>先看动画，让图形关系自己显形，不急着给公式。</p></div>
-      <div class="layer card"><b>02</b><h3>操作层</h3><p>拖动、滑杆、按钮，亲手把条件推到极端，验证结论依然成立。</p></div>
-      <div class="layer card"><b>03</b><h3>严谨层</h3><p>底部「严格证明 · 出处」给出一般化论证与参考文献，避免把特例当证明。</p></div>
+  <section class="sec" id="philosophy">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>为什么做「三层结构」</h2>
+        <p>无字证明直观、优雅、好记，但它通常只展示命题的一个特例，必须配合一般化论证才构成完整证明。因此每件展品都严格分成三层，兼顾趣味体验与学理严谨。</p>
+      </div>
+      <div class="tri-grid">
+        <article class="card">
+          <p class="card-tag">LAYER 01 · 直觉层</p>
+          <h3>先看动画，建立直觉</h3>
+          <p>进入展品即有轻盈的呼吸动效或自动生长演示，先用视觉抓住“面积没变”“高度追平”“空白消失”的核心瞬间。</p>
+        </article>
+        <article class="card">
+          <p class="card-tag">LAYER 02 · 操作层</p>
+          <h3>动手拖拽，亲手验证</h3>
+          <p>支持纯平移拼图、滑杆调节参数、直接拖动分点与悬停剖分；拖拽类交互均配按钮/滑杆替代，手机触屏同样顺滑。</p>
+        </article>
+        <article class="card">
+          <p class="card-tag">LAYER 03 · 严谨层</p>
+          <h3>折叠证明，带走门道</h3>
+          <p>每件展品底部附「严格证明 · 出处」折叠区，补齐一般化代数或几何推导与参考文献，不把直观演示误当完整证明。</p>
+        </article>
+      </div>
     </div>
   </section>
 
-  <section id="tech">
-    <h2>技术与体验</h2>
-    <p class="sub">单文件、零依赖，但把交互细节做足。</p>
-    <div class="tech">
-      <ul>
-        <li><strong>原生 SVG 绘图</strong>：矢量缩放不失真，任何屏幕密度都清晰。</li>
-        <li><strong>展品镜头</strong>：滚轮缩放、拖动平移、一键复位、全屏展台。</li>
-        <li><strong>键盘操作</strong>：← / → 切换展品，空格播放演示，Esc 返回画廊。</li>
-        <li><strong>移动端可用</strong>：Pointer Events 统一鼠标与触屏，拖拽交互都配有滑杆替代。</li>
-      </ul>
-      <ul>
-        <li><strong>单 HTML 文件</strong>：CSS 与 JS 全部内联，不引用 CDN 与外部字体。</li>
-        <li><strong>哈希路由</strong>：<code>#/p/1</code>–<code>#/p/6</code> 可直达任意展品，支持前进后退。</li>
-        <li><strong>无障碍</strong>：尊重 <code>prefers-reduced-motion</code>，动画可整体关闭。</li>
-        <li><strong>离屏也能用</strong>：下载后断网双击即开，适合课堂与分享。</li>
-      </ul>
-    </div>
-    <div class="chips">
-      <span class="chip">HTML5</span><span class="chip">SVG</span><span class="chip">Vanilla JS</span>
-      <span class="chip">Pointer Events</span><span class="chip">requestAnimationFrame</span><span class="chip">响应式</span>
+  <section class="sec" id="exhibits">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>六件交互展品</h2>
+        <p>从基础的勾股定理、数列求和，到中学高频的均值不等式，再到立方和与无穷几何级数，层层递进。</p>
+      </div>
+      <div class="ex-grid">
+        <article class="ex-item" style="--c:#b3562f">
+          <div class="ex-top"><h3 class="ex-title">01 · 勾股定理 · 弦图重排</h3><span class="ex-num">核心展品</span></div>
+          <p class="ex-formula">a² + b² = c²</p>
+          <p class="ex-desc">采用纯平移、零旋转设计：固定左上角锚点，顺着同色虚线箭头把其余 3 块直角三角形滑进目标槽位，中央空白从 c² 化为 a² 与 b²。</p>
+          <p class="ex-meta">配套：工地放线/屏幕尺寸应用 +「放线挑战」5 题闯关 + 加菲尔德总统证法</p>
+        </article>
+
+        <article class="ex-item" style="--c:#c08a2e">
+          <div class="ex-top"><h3 class="ex-title">02 · 奇数和 · L 形生长</h3><span class="ex-num">核心展品</span></div>
+          <p class="ex-formula">1 + 3 + 5 + ⋯ + (2n − 1) = n²</p>
+          <p class="ex-desc">从 1 块开始，每往外包一层 L 形外壳，就多用下一个奇数块，正方形随之扩大一圈。支持悬停高亮任意层并实时查看算式。</p>
+          <p class="ex-meta">配套：方阵队列应用 +「下一层几块」5 题闯关</p>
+        </article>
+
+        <article class="ex-item" style="--c:#4a5f9e">
+          <div class="ex-top"><h3 class="ex-title">03 · 前 n 个自然数和 · 双三角拼矩形</h3><span class="ex-num">核心展品</span></div>
+          <p class="ex-formula">1 + 2 + ⋯ + n = n(n + 1) / 2</p>
+          <p class="ex-desc">两份完全相同的阶梯点阵，将上方那份旋转 180° 落入，长的补短的，恰好拼成 n 行 (n+1) 列的矩形。</p>
+          <p class="ex-meta">配套：高斯速算/梯形面积应用 +「高斯速算」5 题闯关</p>
+        </article>
+
+        <article class="ex-item" style="--c:#2f7f74">
+          <div class="ex-top"><h3 class="ex-title">04 · 均值不等式 · 半圆里的赛跑</h3><span class="ex-num">核心展品</span></div>
+          <p class="ex-formula">(a + b) / 2 ≥ √(ab)</p>
+          <p class="ex-desc">直径为 a + b 的半圆内，半径是算术平均，过分点的垂线段是几何平均。拖动橙色分点与半径“赛跑”，靠近圆心时自动磁吸取等。</p>
+          <p class="ex-meta">配套：围地装箱/几何平均收益应用 +「围出最大菜地」互动操作挑战</p>
+        </article>
+
+        <article class="ex-item" style="--c:#8a5aa8">
+          <div class="ex-top"><h3 class="ex-title">05 · 立方和 · 三角形数的平方</h3><span class="ex-num">进阶展品</span></div>
+          <p class="ex-formula">1³ + 2³ + ⋯ + n³ = (1 + 2 + ⋯ + n)²</p>
+          <p class="ex-desc">把边长为三角数 Tₙ 的正方形剖成一圈圈 L 形区域，鼠标悬停即可验证每一圈的面积正好等于 k³。</p>
+          <p class="ex-meta">配套：堆垛仓储/算法复杂度应用 +「堆塔总数」5 题闯关</p>
+        </article>
+
+        <article class="ex-item" style="--c:#7f96b3">
+          <div class="ex-top"><h3 class="ex-title">06 · 几何级数 · 无限细分</h3><span class="ex-num">进阶展品</span></div>
+          <p class="ex-formula">1/4 + 1/16 + 1/64 + ⋯ = 1/3</p>
+          <p class="ex-desc">正方形逐层四等分、三色平分，剩余空白随 n 趋于 0；支持一键切换「对半分」（1/2 + 1/4 + ⋯ = 1），直观建立极限收敛概念。</p>
+          <p class="ex-meta">配套：复利贴现/分形几何应用 +「无限加下去」5 题闯关</p>
+        </article>
+      </div>
     </div>
   </section>
 
-  <section id="start">
-    <h2>开始使用</h2>
-    <p class="sub">不需要安装任何东西。</p>
-    <div class="steps">
-      <div class="step card"><h3>直接在线看</h3><p>打开 <a href="https://hfans07.github.io/Non-verbal-Proof/" target="_blank" rel="noopener">GitHub Pages</a>，开场动画结束后会自动进入第一件展品。</p></div>
-      <div class="step card"><h3>本地离线玩</h3><p>下载仓库里的 <code>index.html</code>，双击用浏览器打开即可，断网也没问题。</p></div>
-      <div class="step card"><h3>分享给别人</h3><p>发单个 HTML 文件，或用 <code>#/p/3</code> 这样的链接直达某一件展品。</p></div>
+  <section class="sec" id="tech">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>交互细节与工程实现</h2>
+        <p>在零外部依赖的前提下，把美术馆的纸墨质感、物理手感和教学实用性结合在一起。</p>
+      </div>
+      <div class="feat-grid">
+        <div class="feat">
+          <span class="feat-dot">1</span>
+          <div>
+            <h3>关卡模式 × 自由参观双模式</h3>
+            <p>默认逐关解锁并评定 1–3 星与 8 枚成就；同时也提供一键「全部解锁」，方便课堂演示或直接跳转任意展品。</p>
+          </div>
+        </div>
+        <div class="feat">
+          <span class="feat-dot">2</span>
+          <div>
+            <h3>统一镜头与触控友好</h3>
+            <p>展品舞台支持滚轮缩放、拖拽平移、一键复位与自动运镜；拖拽拼图与未放大时的页面滚动互不冲突，触控按钮 ≥ 40px。</p>
+          </div>
+        </div>
+        <div class="feat">
+          <span class="feat-dot">3</span>
+          <div>
+            <h3>WebAudio 合成音效与高潮演出</h3>
+            <p>内置轻量振荡器合成音效（默认静音，一键开启），搭配 Canvas 粒子、微震和星级结算横幅，增强“证明成立”的正反馈。</p>
+          </div>
+        </div>
+        <div class="feat">
+          <span class="feat-dot">4</span>
+          <div>
+            <h3>性能自适应与无障碍</h3>
+            <p>遵循系统 <code>prefers-reduced-motion</code>，并在低配置或掉帧设备上自动降级粒子与浮尘特效；进度持久化至本地存储并兼容隐私模式。</p>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
+  <section class="sec">
+    <div class="wrap">
+      <div class="usage-box">
+        <div>
+          <h3>零门槛运行与分享</h3>
+          <p>整个交互画廊封装在单个 <span class="code-pill">index.html</span> 中，不依赖任何构建工具、后端服务或外部 CDN。下载后双击即可在 Chrome、Edge、Safari 及手机浏览器离线使用。</p>
+          <p>本介绍页 <span class="code-pill">intro.html</span> 同样采用单文件实现，可直接作为项目展示页或课堂导览页使用。</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;align-items:flex-start">
+          <a class="btn" href="./index.html">打开交互画廊（index.html）→</a>
+          <a class="btn ghost" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">回到顶部 ↑</a>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
-<footer>
+<footer class="foot">
   <div class="wrap">
-    <span>看得见的证明 · 无字证明交互画廊</span>
-    <span>内容由 AI 辅助生成，图形关系经脚本核验与浏览器实测</span>
-    <a href="index.html">进入画廊 →</a>
+    看得见的证明 · 无字证明交互画廊　|　数学教育向交互作品　|　单文件零依赖
   </div>
 </footer>
 

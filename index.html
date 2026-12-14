@@ -81,27 +81,7 @@
   .gallery-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:24px}
   .gallery-head h2{font-size:24px;margin:0;letter-spacing:.04em}
   .gallery-head p{margin:0;font-size:12.5px;color:var(--muted);letter-spacing:.04em}
-  .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
-  .card{
-    display:flex;flex-direction:column;background:var(--paper-2);border:1px solid var(--line);
-    text-decoration:none;position:relative;overflow:hidden;
-    transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease;
-  }
-  .card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent);opacity:.9}
-  .card:hover{transform:translateY(-4px);border-color:#c6bba7;box-shadow:0 22px 38px -30px rgba(35,38,43,.8)}
-  .card-thumb{
-    aspect-ratio:4/3;padding:12px;display:grid;place-items:center;
-    background:#faf6ec;border-bottom:1px solid #eae3d5;
-  }
-  .card-thumb svg{width:100%;height:100%;display:block}
-  .card-body{padding:16px 19px 18px;display:flex;flex-direction:column;gap:7px;flex:1}
-  .card-meta{display:flex;align-items:center;justify-content:space-between;font-size:10.5px;letter-spacing:.18em;color:#8d8779;text-transform:uppercase}
-  .tag{font-size:10.5px;letter-spacing:.06em;padding:2px 9px;border:1px solid currentColor;border-radius:999px;color:var(--accent);text-transform:none}
-  .card h3{font-size:19px;line-height:1.4;margin:0;font-weight:600}
-  .card-prop{margin:0;font-family:Georgia,"Songti SC",serif;font-size:14.5px;color:var(--accent)}
-  .card-desc{margin:0;font-size:12.8px;line-height:1.65;color:#6b665c;flex:1}
-  .card-more{font-size:12.5px;color:#33352f;letter-spacing:.04em;margin-top:2px}
-  .card-more::after{content:" →";color:var(--accent)}
+
 
   /* ---------- 展品详情 ---------- */
   .exhibit{padding:26px 0 88px}
@@ -145,7 +125,7 @@
   .range-wrap{display:flex;align-items:center;gap:8px;min-width:0}
   .range-wrap input[type=range]{flex:1;min-width:0}
   .step-btn{
-    flex:none;width:25px;height:25px;padding:0;border-radius:50%;
+    flex:none;width:40px;height:40px;padding:0;border-radius:50%;
     border:1px solid var(--line);background:var(--paper-2);color:var(--ink);
     font-size:15px;line-height:1;cursor:pointer;
     display:inline-flex;align-items:center;justify-content:center;
@@ -208,7 +188,7 @@
   .modal-card h3{font-size:15px;margin:24px 0 6px;letter-spacing:.06em}
   .modal-card p{font-size:14px;color:#45473f;margin:10px 0}
   .modal-close{
-    position:absolute;top:12px;right:12px;width:34px;height:34px;border:1px solid #cfc6b5;background:transparent;
+    position:absolute;top:12px;right:12px;width:40px;height:40px;border:1px solid #cfc6b5;background:transparent;
     color:#5c574c;font-size:17px;line-height:1;cursor:pointer;border-radius:2px;
   }
   .modal-close:hover{background:var(--ink);color:var(--paper-2);border-color:var(--ink)}
@@ -230,6 +210,13 @@
   }
   .exhibit,#view-home{animation:viewIn .35s ease}
   @keyframes viewIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  /* 镜头转场：旧景拉远淡出 → 新景推近入场 */
+  #view-home,#view-exhibit{transform-origin:50% 40%}
+  #view-home.view-out,#view-exhibit.view-out{animation:viewOut .24s ease forwards;pointer-events:none}
+  #view-home.view-enter,#view-exhibit.view-enter{animation:viewPush .46s cubic-bezier(.2,.7,.3,1) both}
+  #view-home.view-enter .exhibit,#view-exhibit.view-enter .exhibit{animation:none}
+  @keyframes viewOut{from{opacity:1;transform:none}to{opacity:0;transform:scale(.94) translateY(-10px)}}
+  @keyframes viewPush{from{opacity:0;transform:scale(1.045) translateY(12px)}to{opacity:1;transform:none}}
   .svg-tri-num{
     font-family:Georgia,serif;font-size:13px;font-weight:600;fill:#fffdf8;pointer-events:none;
     paint-order:stroke;stroke:rgba(60,25,10,.35);stroke-width:3px;stroke-linejoin:round;
@@ -242,7 +229,7 @@
   .tri-hover:hover{fill-opacity:.96;filter:brightness(1.07)}
   .stage svg rect.region{transition:filter .2s ease}
   .stage svg rect.region:hover{filter:brightness(1.14) saturate(1.12)}
-  .btn.small{padding:5px 12px;font-size:12.5px}
+  .btn.small{padding:11px 12px;font-size:12.5px}
   .eq-compare{display:flex;flex-direction:column;gap:5px;margin:10px 0 8px}
   .eq-line{display:flex;align-items:center;gap:8px;font-family:Georgia,"Songti SC",serif;font-size:15px;line-height:1.5}
   .eq-line .swatch{width:10px;height:10px;flex:0 0 auto;background:var(--accent);opacity:.85}
@@ -256,10 +243,7 @@
   .hero-count{animation:riseIn .6s .32s both}
   @keyframes riseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
   @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-  .card{animation:cardIn .55s backwards;animation-delay:calc(var(--i,0)*70ms + .1s)}
   @keyframes cardIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-  .card-more::after{content:"→";display:inline-block;margin-left:6px;transition:transform .25s ease}
-  .card:hover .card-more::after{transform:translateX(5px)}
   .btn{transition:transform .18s ease,box-shadow .18s ease,background .18s ease,color .18s ease}
   .btn:hover{transform:translateY(-1px);box-shadow:0 4px 10px rgba(35,38,43,.14)}
   .btn:active{transform:translateY(0);box-shadow:none}
@@ -277,32 +261,44 @@
     opacity:.06;animation:halo 16s ease-in-out infinite alternate;
   }
   @keyframes halo{from{transform:translate(-7%,-5%) scale(1)}to{transform:translate(7%,5%) scale(1.18)}}
-  .card-thumb *{transform-box:fill-box;transform-origin:center}
-  .card[href="#/p/1"] .card-thumb polygon{animation:idleSpin 16s ease-in-out infinite}
+  .level-thumb *{transform-box:fill-box;transform-origin:center}
+  .level-node[data-id="1"] .level-thumb polygon{animation:idleSpin 16s ease-in-out infinite}
   @keyframes idleSpin{0%,100%{transform:rotate(0deg)}50%{transform:rotate(9deg)}}
-  .card[href="#/p/2"] .card-thumb path,
-  .card[href="#/p/5"] .card-thumb rect{animation:idlePulse 4s ease-in-out infinite}
-  .card[href="#/p/2"] .card-thumb path:nth-child(3n),
-  .card[href="#/p/5"] .card-thumb rect:nth-child(3n){animation-delay:.9s}
-  .card[href="#/p/2"] .card-thumb path:nth-child(4n),
-  .card[href="#/p/5"] .card-thumb rect:nth-child(4n){animation-delay:1.7s}
+  .level-node[data-id="2"] .level-thumb rect,
+  .level-node[data-id="5"] .level-thumb rect{animation:idlePulse 4s ease-in-out infinite}
+  .level-node[data-id="2"] .level-thumb rect:nth-child(3n),
+  .level-node[data-id="5"] .level-thumb rect:nth-child(3n){animation-delay:.9s}
+  .level-node[data-id="2"] .level-thumb rect:nth-child(4n),
+  .level-node[data-id="5"] .level-thumb rect:nth-child(4n){animation-delay:1.7s}
   @keyframes idlePulse{0%,100%{opacity:.6}50%{opacity:1}}
-  .card[href="#/p/3"] .card-thumb path{animation:idlePulse 3.4s ease-in-out infinite}
-  .card[href="#/p/3"] .card-thumb path:nth-child(2n){animation-delay:1.1s}
-  .card[href="#/p/4"] .card-thumb svg{animation:idleBreath 7s ease-in-out infinite}
+  .level-node[data-id="3"] .level-thumb circle{animation:idlePulse 3.4s ease-in-out infinite}
+  .level-node[data-id="3"] .level-thumb circle:nth-child(4n){animation-delay:1.1s}
+  .level-node[data-id="4"] .level-thumb svg{animation:idleBreath 7s ease-in-out infinite}
   @keyframes idleBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
-  .card[href="#/p/6"] .card-thumb rect{animation:idlePulse 5s ease-in-out infinite}
-  .card[href="#/p/6"] .card-thumb rect:nth-child(3n+1){animation-delay:.8s}
-  .card[href="#/p/6"] .card-thumb rect:nth-child(3n+2){animation-delay:1.6s}
+  .level-node[data-id="6"] .level-thumb rect{animation:idlePulse 5s ease-in-out infinite}
+  .level-node[data-id="6"] .level-thumb rect:nth-child(3n+1){animation-delay:.8s}
+  .level-node[data-id="6"] .level-thumb rect:nth-child(3n+2){animation-delay:1.6s}
   .dash-flow{animation:dashFlow 1.5s linear infinite}
   @keyframes dashFlow{to{stroke-dashoffset:-22}}
+  body::before{
+    content:"";position:fixed;inset:-18%;z-index:-1;pointer-events:none;
+    background:radial-gradient(45% 42% at 24% 22%,rgba(179,86,47,.055),transparent 70%),
+               radial-gradient(42% 40% at 78% 76%,rgba(47,127,116,.05),transparent 70%);
+    animation:ambientDrift 24s ease-in-out infinite alternate;
+  }
+  @keyframes ambientDrift{
+    0%{transform:translate(0,0) scale(1)}
+    100%{transform:translate(3%,-2%) scale(1.06)}
+  }
+  .map-path path{animation:dashFlow 2.2s linear infinite}
+  @keyframes pulseGlow{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.12)}}
+  @keyframes floatBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  .float-bob{animation:floatBob 3.2s ease-in-out infinite}
+  .pulse-ring{transform-box:fill-box;transform-origin:center;animation:pulseGlow 2s ease-in-out infinite}
   .svg-tri-num{transition:opacity .3s ease}
 
   /* ---------- 应用场景与小游戏 ---------- */
   .extras{display:grid;grid-template-columns:1fr 1.15fr;gap:26px;margin:30px 0 10px}
-  .extras.single{grid-template-columns:1fr}
-  .stage:fullscreen{background:#f6f2e9;clip-path:none;display:flex;align-items:center;justify-content:center}
-  .stage:fullscreen svg{max-height:92vh;max-width:96vw}
   .apps,.game{border:1px solid var(--line);background:var(--paper-2);border-radius:12px;padding:20px 22px}
   .apps h3,.game h3{margin:0 0 12px;font-size:16px}
   .apps ul{margin:0 0 12px;padding-left:18px;font-size:13.5px;line-height:1.8;color:#5c574c}
@@ -318,7 +314,7 @@
   .quiz-prompt{font-size:14.5px;margin:6px 0 12px;line-height:1.7}
   .quiz-options{display:flex;gap:10px;flex-wrap:wrap}
   .quiz-opt{
-    flex:1;min-width:70px;padding:10px 0;font-size:17px;font-variant-numeric:tabular-nums;
+    flex:1;min-width:70px;padding:12px 0;font-size:17px;font-variant-numeric:tabular-nums;
     border:1px solid var(--line);background:var(--paper);border-radius:8px;cursor:pointer;
     transition:transform .15s ease,border-color .15s ease,background .15s ease;
   }
@@ -339,13 +335,15 @@
   }
   .stage:hover .cam-tools,.cam-tools:focus-within{opacity:1}
   .cam-tools button{
-    width:27px;height:27px;border-radius:8px;border:1px solid var(--line);
-    background:rgba(255,253,248,.92);color:var(--ink);font-size:14px;line-height:1;
+    width:40px;height:40px;border-radius:8px;border:1px solid var(--line);
+    background:rgba(255,253,248,.92);color:var(--ink);font-size:16px;line-height:1;
     cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
     transition:border-color .15s ease,color .15s ease,transform .15s ease;
   }
   .cam-tools button:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
-  .btn.small{padding:5px 14px;font-size:12.5px}
+  .cam-tools .cam-auto{width:auto;padding:0 12px;font-size:12px}
+  .cam-tools .cam-auto.on{background:var(--accent);border-color:var(--accent);color:#fffdf8}
+  .btn.small{padding:11px 14px;font-size:12.5px}
   @media(max-width:960px){.extras{grid-template-columns:1fr}}
 
   /* ---------- 开场动画与逐件导览 ---------- */
@@ -368,7 +366,7 @@
   .intro-bar{width:160px;height:2px;background:var(--line);margin:22px auto 0;overflow:hidden}
   .intro-bar i{display:block;height:100%;width:0;background:var(--accent);animation:introBar 2.4s .1s linear forwards}
   @keyframes introBar{to{width:100%}}
-  .intro-skip{margin-top:18px;border:0;background:none;color:var(--muted);font-size:12px;cursor:pointer}
+  .intro-skip{margin-top:18px;border:0;background:none;color:var(--muted);font-size:12px;cursor:pointer;padding:12px 18px}
   .intro-skip:hover{color:var(--accent)}
   .exhibit-nav{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:26px 0 10px}
   .exhibit-nav a{text-decoration:none;font-size:13px;color:var(--muted)}
@@ -386,7 +384,6 @@
 
   /* ---------- 响应式 ---------- */
   @media (max-width:1020px){
-    .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
     .exhibit-body{grid-template-columns:1fr;gap:24px}
     .panel{position:static}
     .stage svg{max-height:min(58vh,540px)}
@@ -397,7 +394,6 @@
     .hero-grid{grid-template-columns:1fr;gap:28px}
     .hero-figure{display:none}
     .hero .lead{font-size:15.5px}
-    .cards{grid-template-columns:1fr;gap:18px}
     .gallery{padding:34px 0 64px}
     .gallery-head{flex-direction:column;align-items:flex-start;gap:4px}
     .brand-sub{display:none}
@@ -412,170 +408,121 @@
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
     *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+    #view-home.view-out,#view-exhibit.view-out,#view-home.view-enter,#view-exhibit.view-enter{animation:none !important;opacity:1;transform:none}
   }
-  /* =========================================================
-     P3R 风格主题：深海军蓝 · 电光青 · 斜切几何 · 扫光
-     ========================================================= */
-  :root{
-    --paper:#0a1128;
-    --paper-2:#101c40;
-    --ink:#eaf4ff;
-    --muted:#9db8dd;
-    --line:rgba(110,180,255,.26);
-    --accent:#29c5ff;
-    --brand:#29c5ff;
-    --brand-2:#8ef1ff;
+
+  /* ---------- 游戏层：音效按钮 / 自定义光标 / 粒子 / 提示 ---------- */
+  .btn.icon-btn{width:40px;height:40px;padding:0}
+  .btn.icon-btn svg{width:18px;height:18px;display:block}
+  #sound-toggle .wave{opacity:0;transition:opacity .2s}
+  #sound-toggle.on .wave{opacity:1}
+  #sound-toggle.on{border-color:var(--accent);color:var(--accent)}
+  .fx-layer{position:fixed;inset:0;z-index:120;pointer-events:none}
+  .cursor-dot,.cursor-ring{position:fixed;left:0;top:0;z-index:300;pointer-events:none;border-radius:50%;opacity:0}
+  .cursor-dot{width:6px;height:6px;margin:-3px 0 0 -3px;background:var(--accent)}
+  .cursor-ring{width:30px;height:30px;margin:-15px 0 0 -15px;border:1.5px solid rgba(179,86,47,.55);transition:width .18s,height .18s,margin .18s,border-color .18s,opacity .3s}
+  .cursor-ring.hot{width:44px;height:44px;margin:-22px 0 0 -22px;border-color:var(--accent)}
+  .cursor-ring.down{width:22px;height:22px;margin:-11px 0 0 -11px}
+  html.has-cursor,html.has-cursor a,html.has-cursor button,html.has-cursor input,html.has-cursor summary,html.has-cursor label{cursor:none}
+  html.cursor-live .cursor-dot,html.cursor-live .cursor-ring{opacity:1}
+  .stage-flash{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(circle at 50% 45%,var(--flash-c,#b3562f),transparent 68%);opacity:0;animation:stageFlash .9s ease-out forwards}
+  @keyframes stageFlash{0%{opacity:0}18%{opacity:.34}100%{opacity:0}}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:150;background:var(--ink);color:var(--paper-2);padding:12px 22px;border-left:3px solid var(--accent);display:flex;flex-direction:column;gap:2px;min-width:220px;max-width:min(86vw,420px);box-shadow:0 18px 40px -18px rgba(0,0,0,.55);animation:toastIn .45s cubic-bezier(.2,.9,.3,1.2) both}
+  .toast strong{font-size:14px;letter-spacing:.06em}
+  .toast span{font-size:12px;color:#cfc9bd}
+  .toast.out{animation:toastOut .45s ease both}
+  @keyframes toastIn{from{opacity:0;transform:translate(-50%,18px)}to{opacity:1;transform:translate(-50%,0)}}
+  @keyframes toastOut{to{opacity:0;transform:translate(-50%,12px)}}
+  .clear-banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:6;pointer-events:none;background:rgba(255,253,248,.94);border:1px solid var(--accent);padding:10px 24px 12px;text-align:center;box-shadow:0 18px 40px -22px rgba(35,38,43,.55);animation:bannerIn .55s cubic-bezier(.2,.9,.3,1.2) both}
+  .clear-banner.out{animation:bannerOut .45s ease both}
+  .clear-kicker{margin:0;font-size:10px;letter-spacing:.32em;color:#8d8779;text-transform:uppercase}
+  .clear-formula{margin:3px 0 5px;font-family:Georgia,"Songti SC",serif;font-size:19px;color:var(--accent)}
+  .clear-stars{display:flex;gap:7px;justify-content:center}
+  .clear-stars svg{width:19px;height:19px;opacity:.16;transform:scale(.6)}
+  .clear-stars svg.lit{animation:starPop .5s cubic-bezier(.2,.9,.3,1.4) both}
+  @keyframes bannerIn{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translate(-50%,0)}}
+  @keyframes bannerOut{to{opacity:0;transform:translate(-50%,-10px)}}
+  @keyframes starPop{from{opacity:.16;transform:scale(.6)}60%{opacity:1;transform:scale(1.3)}to{opacity:1;transform:scale(1)}}
+
+  /* ---------- 关卡地图 / 成就 / 场景氛围 ---------- */
+  .hud{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:#5c574c;letter-spacing:.04em;border:1px solid var(--line);background:var(--paper-2);padding:8px 14px}
+  .hud svg{width:15px;height:15px;flex:none}
+  .hud b{color:var(--accent);font-variant-numeric:tabular-nums}
+  .hud .hud-sep{width:1px;height:14px;background:var(--line)}
+  .level-map{position:relative;margin:6px 0 30px}
+  .map-path{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+  .map-path path{fill:none;stroke:#cfc4ae;stroke-width:2;stroke-dasharray:1 7;stroke-linecap:round}
+  .stage-dust,.stage-light{transition:transform .3s ease-out}
+  .level-grid{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:46px 26px}
+  .level-node{
+    position:relative;z-index:1;display:flex;flex-direction:column;background:var(--paper-2);border:1px solid var(--line);
+    text-decoration:none;color:inherit;overflow:hidden;min-height:100%;touch-action:manipulation;-webkit-tap-highlight-color:rgba(179,86,47,.14);cursor:pointer;
+    transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease;
+    animation:cardIn .55s backwards;animation-delay:calc(var(--i,0)*70ms + .1s);
   }
-  body{
-    background:
-      radial-gradient(1100px 520px at 85% -10%,rgba(41,197,255,.20),transparent 60%),
-      radial-gradient(800px 500px at -10% 100%,rgba(64,110,255,.16),transparent 60%),
-      linear-gradient(160deg,#0a1128 0%,#0c1734 45%,#0a1128 100%);
-    color:var(--ink);
+  .level-node::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent);opacity:.9;z-index:2}
+  .level-node:hover{transform:translateY(-4px);border-color:#c6bba7;box-shadow:0 22px 38px -30px rgba(35,38,43,.8)}
+  .level-thumb{aspect-ratio:4/3;padding:12px;display:grid;place-items:center;background:#faf6ec;border-bottom:1px solid #eae3d5;position:relative}
+  .level-thumb svg{width:100%;height:100%;display:block}
+  .level-num{
+    position:absolute;left:10px;top:10px;z-index:2;width:30px;height:30px;display:grid;place-items:center;
+    background:var(--ink);color:var(--paper-2);font-family:Georgia,serif;font-size:14px;letter-spacing:.02em;
   }
-  body::before{
-    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
-    background:repeating-linear-gradient(115deg,rgba(120,200,255,.045) 0 2px,transparent 2px 26px);
+  .level-body{padding:14px 18px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .level-body h3{font-size:18px;line-height:1.4;margin:0;font-weight:600}
+  .level-prop{margin:0;font-family:Georgia,"Songti SC",serif;font-size:14px;color:var(--accent)}
+  .level-foot{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:8px}
+  .level-stars{display:flex;gap:4px}
+  .level-stars svg{width:16px;height:16px;opacity:.18}
+  .level-stars svg.lit{opacity:1}
+  .level-state{font-size:11.5px;letter-spacing:.08em;color:#8d8779}
+  .level-node.done .level-state{color:var(--accent)}
+  .level-node.locked{cursor:default}
+  .level-node.locked:hover{transform:none;box-shadow:none;border-color:var(--line)}
+  .level-node.locked .level-thumb svg{filter:grayscale(.9);opacity:.38}
+  .level-node.locked .level-body h3,.level-node.locked .level-prop{opacity:.55}
+  .level-lock{
+    position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+    background:rgba(246,242,233,.55);backdrop-filter:blur(1px);color:#6b665c;font-size:12px;letter-spacing:.06em;text-align:center;padding:0 16px;
   }
-  #view-home,#view-exhibit,.site-head{position:relative;z-index:1}
-  .site-head{background:rgba(8,15,36,.82);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
-  .brand-text{color:var(--ink)}
-  .brand-mark{border-color:var(--brand);color:var(--brand)}
-  .btn,.step-btn,.quiz-opt,.cam-tools button{font-family:inherit}
-  .btn{
-    background:linear-gradient(120deg,#159fd8,#29c5ff);color:#04122b;border:0;font-weight:700;
-    clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);
-    box-shadow:0 0 0 rgba(41,197,255,0);letter-spacing:.03em;
+  .level-lock svg{width:26px;height:26px;stroke:#8d8779;fill:none;stroke-width:1.6}
+  .map-empty{margin:0 0 18px;padding:12px 16px;border:1px dashed #cfc4ae;background:rgba(255,253,248,.7);font-size:12.5px;color:#6b665c;line-height:1.7}
+  .map-empty b{color:var(--accent)}
+  .ach-panel{margin:34px 0 0;border-top:1px solid var(--line);padding-top:26px}
+  .ach-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:16px}
+  .ach-head h3{margin:0;font-size:18px;letter-spacing:.04em}
+  .ach-head p{margin:0;font-size:12px;color:var(--muted)}
+  .ach-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .ach-item{border:1px solid var(--line);background:var(--paper-2);padding:14px 16px;display:flex;gap:12px;align-items:flex-start;transition:border-color .2s}
+  .ach-item .ach-medal{flex:none;width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;color:#b9b19f}
+  .ach-item .ach-medal svg{width:17px;height:17px}
+  .ach-item h4{margin:0 0 3px;font-size:13.5px;font-weight:600;color:#8d8779}
+  .ach-item p{margin:0;font-size:11.5px;line-height:1.6;color:#a29b8b}
+  .ach-item.got{border-color:#d8c9a8}
+  .ach-item.got .ach-medal{border-color:var(--accent);color:var(--accent);background:rgba(179,86,47,.07)}
+  .ach-item.got h4{color:var(--ink)}
+  .ach-item.got p{color:#6b665c}
+  .ach-empty{margin:0;font-size:12.5px;color:#8d8779;line-height:1.8;border:1px dashed #cfc4ae;padding:16px 18px;background:rgba(255,253,248,.6)}
+  .stage-vignette{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(120% 105% at 50% 42%,transparent 62%,rgba(35,38,43,.10) 100%)}
+  .stage-dust{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  .stage-dust i{position:absolute;border-radius:50%;background:var(--accent);opacity:.14;animation:dustFloat var(--dur,14s) ease-in-out var(--del,0s) infinite alternate}
+  @keyframes dustFloat{from{transform:translate(0,0)}to{transform:translate(var(--dx,14px),var(--dy,-26px))}}
+  .stage-light{position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(90% 70% at 50% 0%,var(--light-c,rgba(179,86,47,.10)),transparent 70%);transition:background .6s ease}
+  .gallery-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .btn.tiny{padding:6px 12px;font-size:12px}
+  .btn.tiny.active{background:var(--accent);border-color:var(--accent);color:#fffdf8}
+  .exhibit-nav .nav-next.locked{background:#cfc6b5;color:#6b665c;cursor:not-allowed;box-shadow:none}
+  .exhibit-nav .nav-next.locked:hover{transform:none;box-shadow:none}
+  @media(max-width:1020px){.level-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 20px}.ach-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:700px){
+    .level-grid{grid-template-columns:1fr;gap:26px}
+    .map-path{display:none}
+    .level-grid::before{content:"";position:absolute;left:24px;top:20px;bottom:20px;border-left:2px dashed #cfc4ae;z-index:0;pointer-events:none}
+    .level-node>*{pointer-events:none}
+    .level-node{margin-left:14px}
+    .ach-grid{grid-template-columns:1fr}
+    .hud{padding:7px 11px;font-size:12px}
   }
-  .btn:hover{box-shadow:0 0 18px rgba(41,197,255,.45);color:#04122b;transform:translateY(-1px)}
-  .btn.ghost{
-    background:rgba(41,197,255,.08);color:var(--brand-2);border:1px solid var(--line);
-    clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);
-  }
-  .btn.ghost:hover{color:#fff;box-shadow:0 0 14px rgba(41,197,255,.28)}
-  .hero-title,.exhibit-head h2,.intro-title,.gallery-head h2{
-    font-style:italic;font-weight:800;letter-spacing:.01em;font-family:"Segoe UI","Microsoft YaHei",sans-serif;
-  }
-  .hero-title{color:#fff;text-shadow:0 0 26px rgba(41,197,255,.35)}
-  .hero-sub,.lead,.card-desc{color:var(--muted)}
-  .kicker,.tag{color:var(--brand-2);letter-spacing:.18em}
-  .hero-count{color:var(--brand)}
-  .gallery-head h2{color:#fff}
-  .gallery-head p{color:var(--muted)}
-  /* 卡片：斜切 + 左侧色条 + 扫光 */
-  .card{
-    position:relative;overflow:hidden;background:linear-gradient(150deg,#13234d,#0d1834);
-    border:1px solid var(--line);border-radius:0;
-    clip-path:polygon(0 0,100% 0,100% calc(100% - 26px),calc(100% - 26px) 100%,0 100%);
-    transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
-  }
-  .card::before{
-    content:"";position:absolute;inset:0;pointer-events:none;
-    background:linear-gradient(105deg,transparent 35%,rgba(142,241,255,.20) 48%,transparent 62%);
-    transform:translateX(-120%);transition:transform .55s ease;
-  }
-  .card:hover{transform:translateY(-5px);border-color:var(--brand);box-shadow:0 12px 32px rgba(41,197,255,.22)}
-  .card:hover::before{transform:translateX(120%)}
-  .card-thumb{background:#f4efe4;border-bottom:3px solid var(--accent)}
-  .card-body h3{color:#fff;font-style:italic}
-  .card-prop{color:var(--brand-2)}
-  .card-meta{color:var(--muted)}
-  .card-more{color:var(--brand)}
-  /* 舞台：保留浅色展台，加切角与青色外框 */
-  .stage{
-    background:#f6f2e9;border:1px solid rgba(41,197,255,.45);border-radius:0;
-    clip-path:polygon(0 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%);
-    box-shadow:0 0 0 1px rgba(41,197,255,.12),0 14px 34px rgba(0,0,0,.35);
-  }
-  .stage-note{
-    background:rgba(41,197,255,.07);border-left:3px solid var(--brand);color:var(--brand-2);
-    padding:10px 14px;
-  }
-  /* 面板与读数 */
-  .readout,.controls,.proof,.apps,.game{
-    background:linear-gradient(150deg,#12204a,#0d1834);border:1px solid var(--line);border-radius:0;
-    clip-path:polygon(0 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%);
-  }
-  .readout-value,.formula{color:#fff}
-  .readout-label,.readout-sub,.control-hint,.control-row label,.quiz-feedback,.apps ul,.game-rule{color:var(--muted)}
-  .readout-sub strong,.quiz-feedback strong{color:var(--brand-2)}
-  .control-row output,.quiz-score{color:var(--brand-2)}
-  .proof summary{color:var(--brand-2)}
-  .proof-body{color:var(--muted)}
-  .proof-body strong{color:#fff}
-  .proof-body a,.ext-link{color:var(--brand)}
-  .details summary{color:var(--brand-2)}
-  .step-btn{background:#0d1834;color:var(--brand-2);border-color:var(--line);border-radius:6px}
-  .step-btn:hover{border-color:var(--brand);color:#fff}
-  input[type=range]{accent-color:var(--brand)}
-  .geo-bar{background:rgba(120,200,255,.16)}
-  .geo-bar i{background:var(--brand)}
-  .quiz-opt{background:#0d1834;color:#fff;border-color:var(--line);border-radius:0;
-    clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%)}
-  .quiz-opt:hover:not(:disabled){border-color:var(--brand);box-shadow:0 0 14px rgba(41,197,255,.25)}
-  .quiz-opt.correct{background:rgba(84,220,160,.18);border-color:#54dca0;color:#a9f5cf}
-  .quiz-opt.wrong{background:rgba(255,110,90,.16);border-color:#ff7a5c;color:#ffb3a1}
-  .quiz-feedback .ok{color:#7fe9b6}
-  .quiz-feedback .no{color:#ff9d88}
-  .quiz-head,.apps h3,.game h3{color:var(--brand-2)}
-  .apps h3,.game h3{color:#fff;font-style:italic}
-  .apps strong{color:var(--brand-2)}
-  .quiz-figure,.garden-figure{background:#f4efe4;border-color:var(--line)}
-  .exhibit-bar,.exhibit-bar span{color:var(--muted)}
-  .back{color:var(--brand-2)}
-  .exhibit-nav .nav-next{
-    background:linear-gradient(120deg,#159fd8,#29c5ff);color:#04122b;font-weight:700;border-radius:0;
-    clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);font-style:italic;
-  }
-  .exhibit-nav .nav-prev,.exhibit-nav .nav-all{color:var(--muted)}
-  .exhibit-nav .nav-prev:hover{color:var(--brand-2)}
-  /* 开场：深蓝 + 青色描边 + 斜向揭幕 */
-  .intro{
-    background:
-      radial-gradient(900px 500px at 70% 20%,rgba(41,197,255,.22),transparent 60%),
-      linear-gradient(150deg,#0a1128,#0e1c40);
-  }
-  .intro::before{
-    content:"";position:absolute;inset:0;
-    background:repeating-linear-gradient(115deg,rgba(120,200,255,.06) 0 2px,transparent 2px 24px);
-  }
-  .intro-inner{position:relative}
-  .intro-svg .d1,.intro-svg .d2{stroke:var(--brand-2);filter:drop-shadow(0 0 6px rgba(41,197,255,.6))}
-  .intro-svg .tris polygon{fill:var(--brand);fill-opacity:.22}
-  .intro-title{color:#fff;font-style:italic;font-weight:800;text-shadow:0 0 30px rgba(41,197,255,.5)}
-  .intro-sub{color:var(--brand-2)}
-  .intro-bar{background:rgba(120,200,255,.2)}
-  .intro-bar i{background:var(--brand-2);box-shadow:0 0 10px rgba(41,197,255,.8)}
-  .intro-skip{color:var(--muted)}
-  .intro-skip:hover{color:#fff}
-  .intro-leave{transform:translateX(-105%) skewX(-8deg);opacity:.2}
-  /* 弹层 */
-  .about-backdrop{background:rgba(4,9,24,.72)}
-  .modal-card{background:linear-gradient(150deg,#12204a,#0d1834);color:var(--ink);border:1px solid var(--line);border-radius:0}
-  .modal-card h3,.modal-card h2{color:#fff}
-  .modal-card p,.modal-card li{color:var(--muted)}
-  .modal-card a{color:var(--brand)}
-  .modal-close{color:var(--brand-2)}
-  .cam-tools button{background:rgba(13,24,52,.9);color:var(--brand-2);border-color:var(--line)}
-  .cam-tools button:hover{border-color:var(--brand);color:#fff}
-  /* P3R 对比度修正：覆盖早期硬编码的浅色底文字色 */
-  :root{--muted:#b3c9e8}
-  .hero h1 em{color:var(--brand-2);font-style:italic}
-  .hero h1 em::after{background:rgba(41,197,255,.32)}
-  .hero .lead,.exhibit-head .lead{color:var(--muted)}
-  .chip{
-    background:rgba(41,197,255,.08);color:var(--brand-2);border:1px solid var(--line);border-radius:0;
-    clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);
-  }
-  .hero-figure{
-    background:#f4efe4;border-color:rgba(41,197,255,.4);
-    clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%);
-  }
-  .hero-figure figcaption{color:#5c574c}
-  input[type=range]::-webkit-slider-runnable-track{background:rgba(120,200,255,.22);height:4px;border-radius:2px}
-  input[type=range]::-webkit-slider-thumb{margin-top:-5px}
-  .eq-line .tag-note{color:#9db8dd}
-  .quiz-prompt{color:#eaf4ff}
 </style>
 </head>
 <body>
@@ -607,6 +554,19 @@
       </span>
     </a>
     <div class="head-actions">
+      <span class="hud" id="star-hud" title="通关进度">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.95 6 6.6.95-4.78 4.65 1.13 6.55L12 17.55l-5.9 3.1 1.13-6.55L2.45 9.45l6.6-.95z" fill="var(--accent)"/></svg>
+        <b id="hud-stars">0</b>/18
+        <span class="hud-sep"></span>
+        <span class="hud-ach"><b id="hud-ach">0</b> 成就</span>
+      </span>
+      <button type="button" class="btn ghost icon-btn" id="sound-toggle" aria-pressed="false" aria-label="音效已关闭，点击开启" title="音效关">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 9v6h4l5 4V5L8 9H4z"/>
+          <path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7"/>
+          <path class="wave" d="M19 6a8.5 8.5 0 0 1 0 12"/>
+        </svg>
+      </button>
       <button type="button" class="btn ghost js-about">关于无字证明</button>
     </div>
   </div>
@@ -634,7 +594,6 @@
     <p>无字证明指仅用图像、无需文字解释就能不证自明的数学命题。它常被认为比严格的代数推导更优雅、更直观，也更容易被记住。</p>
     <p>但它通常只展示命题的一个特例，需要推广才能构成完整证明。因此本画廊的每件展品都分三层：先看动画建立直觉，再动手拖拽或滑动亲手验证，最后展开「严格证明」带走完整的论证与出处，避免把直观演示误当成完整证明。</p>
     <p>页面为单个 HTML 文件，不引用任何 CDN 或外部字体；图形用原生 SVG 绘制，拖拽用 Pointer Events 统一鼠标与触屏。</p>
-    <p><a href="intro.html">项目介绍页 →</a>（背景、展品总览与技术说明）</p>
     <h3>展品出处</h3>
     <ol class="refs">
       <li>[1] 百度百科：无字证明。<a href="https://baike.baidu.com/item/%E6%97%A0%E5%AD%97%E8%AF%81%E6%98%8E" target="_blank" rel="noopener">链接</a></li>
@@ -664,6 +623,329 @@
      ========================================================= */
   var NS = 'http://www.w3.org/2000/svg';
   var INK = '#2a2b2e';
+
+  /* =========================================================
+     GAME · 手感与进度核心
+     存档 / WebAudio 合成音效 / 粒子 / 微震 / 光效 / 光标 / 质量分级
+     ========================================================= */
+  var GAME = (function () {
+    var RM = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var FINE = window.matchMedia('(pointer: fine)');
+    var reduced = RM.matches;
+
+    /* ---- 存档（try/catch 保护，隐私模式下静默降级为内存档） ---- */
+    var KEY = 'nvp-save-v1';
+    var save = { v: 1, sound: false, free: false, levels: {}, ach: {}, seen: {} };
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.v === 1) save = parsed;
+      }
+    } catch (err) {}
+    function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (err) {} }
+
+    /* ---- 质量分级：low 关闭粒子与微震，保留必要状态反馈 ---- */
+    var cores = navigator.hardwareConcurrency || 4;
+    var mem = navigator.deviceMemory || 4;
+    var quality = (cores <= 2 || mem <= 2) ? 'low' : 'high';
+    var fpsAcc = 0, fpsN = 0, fpsChecked = false;
+    function autoDegrade(dt) {
+      if (fpsChecked || quality === 'low' || reduced) return;
+      if (dt > 0 && dt < 250) { fpsAcc += dt; fpsN++; }
+      if (fpsN >= 120) {
+        fpsChecked = true;
+        if (fpsAcc / fpsN > 26) {
+          quality = 'low';
+          toast('已自动切换流畅模式', '检测到帧率偏低，粒子与震动特效已关闭');
+        }
+      }
+    }
+
+    /* ---- WebAudio 合成音效：无音频文件，默认静音 ---- */
+    var AC = null, master = null;
+    function audio() {
+      if (!save.sound) return null;
+      try {
+        if (!AC) {
+          var Ctor = window.AudioContext || window.webkitAudioContext;
+          if (!Ctor) return null;
+          AC = new Ctor();
+          master = AC.createGain();
+          master.gain.value = 0.5;
+          master.connect(AC.destination);
+        }
+        if (AC.state === 'suspended') AC.resume();
+        return AC;
+      } catch (err) { return null; }
+    }
+    function tone(freq, o) {
+      var ac = audio();
+      if (!ac) return;
+      o = o || {};
+      try {
+        var t0 = ac.currentTime + (o.at || 0);
+        var dur = o.dur || 0.09;
+        var osc = ac.createOscillator();
+        var g = ac.createGain();
+        osc.type = o.type || 'triangle';
+        osc.frequency.setValueAtTime(freq, t0);
+        if (o.slide) osc.frequency.exponentialRampToValueAtTime(Math.max(30, freq + o.slide), t0 + dur);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(o.vol || 0.18, t0 + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(g); g.connect(master);
+        osc.start(t0); osc.stop(t0 + dur + 0.03);
+      } catch (err) {}
+    }
+    var SFX = {
+      tap: function () { tone(660, { dur: 0.05, vol: 0.1 }); },
+      tick: function () { tone(880, { dur: 0.03, vol: 0.06, type: 'sine' }); },
+      snap: function () { tone(523, { dur: 0.06, vol: 0.16 }); tone(1046, { at: 0.035, dur: 0.07, vol: 0.12, type: 'sine' }); },
+      pick: function () { tone(392, { dur: 0.06, vol: 0.12, slide: 130 }); },
+      drop: function () { tone(300, { dur: 0.08, vol: 0.1, slide: -90 }); },
+      wrong: function () { tone(196, { dur: 0.14, vol: 0.11, type: 'sawtooth', slide: -40 }); },
+      good: function () { tone(784, { dur: 0.09, vol: 0.14 }); tone(1175, { at: 0.06, dur: 0.12, vol: 0.11, type: 'sine' }); },
+      star: function (i) { tone(880 * Math.pow(1.26, i || 0), { dur: 0.14, vol: 0.13, type: 'sine' }); },
+      unlock: function () { [523, 659, 784].forEach(function (f, i) { tone(f, { at: i * 0.07, dur: 0.12, vol: 0.13 }); }); },
+      win: function () {
+        [523, 659, 784, 1046].forEach(function (f, i) { tone(f, { at: i * 0.09, dur: 0.22, vol: 0.13 }); });
+        tone(1568, { at: 0.42, dur: 0.34, vol: 0.07, type: 'sine' });
+      },
+      whoosh: function () { tone(240, { dur: 0.28, vol: 0.05, type: 'sine', slide: 260 }); }
+    };
+    function sfx(name, arg) { if (save.sound && SFX[name]) SFX[name](arg); }
+    function setSound(on) {
+      save.sound = !!on; persist();
+      var btn = document.getElementById('sound-toggle');
+      if (btn) {
+        btn.classList.toggle('on', save.sound);
+        btn.setAttribute('aria-pressed', String(save.sound));
+        btn.setAttribute('aria-label', save.sound ? '音效已开启，点击关闭' : '音效已关闭，点击开启');
+        btn.title = save.sound ? '音效开' : '音效关';
+      }
+      if (save.sound) { audio(); SFX.tap(); }
+    }
+
+    /* ---- 粒子层：单画布、上限与按需运行 ---- */
+    var cv = document.createElement('canvas');
+    cv.className = 'fx-layer';
+    cv.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(cv);
+    var ctx = cv.getContext('2d');
+    var parts = [], fxRaf = 0, lastT = 0;
+    function sizeCanvas() {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.width = Math.floor(window.innerWidth * dpr);
+      cv.height = Math.floor(window.innerHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    sizeCanvas();
+    window.addEventListener('resize', sizeCanvas);
+    function burst(x, y, color, count, power) {
+      if (reduced || quality === 'low') return;
+      count = Math.min(count || 14, 40);
+      for (var i = 0; i < count; i++) {
+        var a = Math.random() * Math.PI * 2;
+        var v = (power || 2.4) * (0.4 + Math.random());
+        parts.push({
+          x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1.3,
+          g: 0.055, life: 1, decay: 0.018 + Math.random() * 0.02,
+          s: 2 + Math.random() * 3, c: color, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.3
+        });
+      }
+      if (parts.length > 240) parts.splice(0, parts.length - 240);
+      if (!fxRaf) { lastT = 0; fxRaf = requestAnimationFrame(fxFrame); }
+    }
+    function fxFrame(t) {
+      var dt = lastT ? Math.min(50, t - lastT) : 16;
+      lastT = t;
+      autoDegrade(dt);
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      var f = dt / 16;
+      for (var i = parts.length - 1; i >= 0; i--) {
+        var p = parts[i];
+        p.x += p.vx * f; p.y += p.vy * f; p.vy += p.g * f;
+        p.vx *= 0.985; p.rot += p.vr * f; p.life -= p.decay * f;
+        if (p.life <= 0) { parts.splice(i, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.fillStyle = p.c;
+        ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s);
+        ctx.restore();
+      }
+      if (parts.length) fxRaf = requestAnimationFrame(fxFrame);
+      else { fxRaf = 0; ctx.clearRect(0, 0, window.innerWidth, window.innerHeight); }
+    }
+    function svgPointToScreen(svg, x, y) {
+      try {
+        var pt = svg.createSVGPoint(); pt.x = x; pt.y = y;
+        var m = svg.getScreenCTM();
+        if (!m) return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+        var q = pt.matrixTransform(m);
+        return { x: q.x, y: q.y };
+      } catch (err) { return { x: window.innerWidth / 2, y: window.innerHeight / 2 }; }
+    }
+    function burstSvg(svg, x, y, color, count, power) {
+      var p = svgPointToScreen(svg, x, y);
+      burst(p.x, p.y, color, count, power);
+    }
+
+    /* ---- 微震与光效 ---- */
+    function shake(el, mag) {
+      if (reduced || quality === 'low' || !el || !el.animate) return;
+      var m = mag || 3;
+      el.animate([
+        { transform: 'translate(0,0)' },
+        { transform: 'translate(' + m + 'px,' + (-m * 0.6) + 'px)' },
+        { transform: 'translate(' + (-m * 0.8) + 'px,' + (m * 0.5) + 'px)' },
+        { transform: 'translate(' + (m * 0.4) + 'px,' + (m * 0.3) + 'px)' },
+        { transform: 'translate(0,0)' }
+      ], { duration: 260, easing: 'ease-out' });
+    }
+    function flash(stage, color) {
+      if (reduced || !stage) return;
+      var d = document.createElement('div');
+      d.className = 'stage-flash';
+      d.style.setProperty('--flash-c', color || '#b3562f');
+      stage.appendChild(d);
+      setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 950);
+    }
+
+    /* ---- 提示条 ---- */
+    var toastTimer = 0;
+    function toast(title, sub) {
+      var old = document.querySelector('.toast');
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      var d = document.createElement('div');
+      d.className = 'toast';
+      d.setAttribute('role', 'status');
+      d.innerHTML = '<strong></strong><span></span>';
+      d.querySelector('strong').textContent = title;
+      d.querySelector('span').textContent = sub || '';
+      document.body.appendChild(d);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        d.classList.add('out');
+        setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 450);
+      }, 2800);
+    }
+
+    /* ---- 自定义光标：仅桌面精确指针 ---- */
+    var dot = null, ring = null, cx = -100, cy = -100, rx = -100, ry = -100, cursorRaf = 0;
+    function cursorFrame() {
+      rx += (cx - rx) * 0.22; ry += (cy - ry) * 0.22;
+      dot.style.transform = 'translate(' + cx + 'px,' + cy + 'px)';
+      ring.style.transform = 'translate(' + rx.toFixed(1) + 'px,' + ry.toFixed(1) + 'px)';
+      cursorRaf = requestAnimationFrame(cursorFrame);
+    }
+    function initCursor() {
+      if (!FINE.matches || reduced) return;
+      document.documentElement.classList.add('has-cursor');
+      dot = document.createElement('div'); dot.className = 'cursor-dot';
+      ring = document.createElement('div'); ring.className = 'cursor-ring';
+      document.body.appendChild(dot); document.body.appendChild(ring);
+      document.addEventListener('pointermove', function (e) {
+        if (e.pointerType && e.pointerType !== 'mouse') return;
+        cx = e.clientX; cy = e.clientY;
+        if (!cursorRaf) { rx = cx; ry = cy; cursorRaf = requestAnimationFrame(cursorFrame); }
+        document.documentElement.classList.add('cursor-live');
+      }, { passive: true });
+      document.addEventListener('pointerover', function (e) {
+        var t = e.target;
+        var hot = t && t.closest && t.closest('a,button,input[type=range],summary,.quiz-opt,[data-drag],.level-node');
+        ring.classList.toggle('hot', !!hot);
+      });
+      document.addEventListener('pointerdown', function () { ring.classList.add('down'); });
+      document.addEventListener('pointerup', function () { ring.classList.remove('down'); });
+      document.addEventListener('mouseleave', function () { document.documentElement.classList.remove('cursor-live'); });
+    }
+
+    /* ---- 星级与进度 ---- */
+    function level(id) {
+      if (!save.levels[id]) save.levels[id] = { stars: 0, done: false, plays: 0, best: null };
+      return save.levels[id];
+    }
+    function complete(id, stars, best) {
+      var lv = level(id);
+      var first = !lv.done;
+      lv.done = true;
+      lv.stars = Math.max(lv.stars, stars || 1);
+      if (typeof best === 'number') lv.best = lv.best === null ? best : Math.max(lv.best, best);
+      persist();
+      updateHud();
+      if (first) {
+        var next = id + 1;
+        if (next <= 6 && !level(next).done) setTimeout(function () { sfx('unlock'); toast('第 ' + next + ' 关已解锁', '回到关卡地图继续旅程'); }, 1700);
+      }
+      return first;
+    }
+    function unlocked(id) { return !!save.free || id <= 1 || !!level(id - 1).done || !!level(id).done; }
+    function setFree(on) { save.free = !!on; persist(); }
+    function resetAll() {
+      var keepSound = !!save.sound;
+      save = { v: 1, sound: keepSound, free: false, levels: {}, ach: {}, seen: {} };
+      persist();
+      updateHud();
+    }
+    function totalStars() {
+      var s = 0;
+      for (var k in save.levels) s += save.levels[k].stars || 0;
+      return s;
+    }
+    function achievement(key, title, sub) {
+      if (save.ach[key]) return false;
+      save.ach[key] = Date.now(); persist();
+      toast('成就解锁 · ' + title, sub || '');
+      sfx('good');
+      updateHud();
+      return true;
+    }
+    var ACH_CATALOG = [
+      { key: 'first-clear', title: '第一块拼图', sub: '亲手让第一个证明成立' },
+      { key: 'all-stars', title: '满天星', sub: '六件展品全部三星通关' },
+      { key: 'quiz-1', title: '小游戏满分 · 展品 1', sub: '勾股定理五题全对' },
+      { key: 'quiz-2', title: '小游戏满分 · 展品 2', sub: '奇数和五题全对' },
+      { key: 'quiz-3', title: '小游戏满分 · 展品 3', sub: '自然数和五题全对' },
+      { key: 'quiz-4', title: '完美菜地', sub: '三轮平均达到最大面积的 99% 以上' },
+      { key: 'quiz-5', title: '小游戏满分 · 展品 5', sub: '立方和五题全对' },
+      { key: 'quiz-6', title: '小游戏满分 · 展品 6', sub: '几何级数五题全对' }
+    ];
+    /* quiz-4 的成就 key 实际为 garden-perfect，目录展示时做映射 */
+    function achGot(key) {
+      if (key === 'quiz-4') return !!save.ach['garden-perfect'];
+      return !!save.ach[key];
+    }
+    function achCount() {
+      var n = 0;
+      ACH_CATALOG.forEach(function (a) { if (achGot(a.key)) n++; });
+      return n;
+    }
+    function updateHud() {
+      var s = document.getElementById('hud-stars');
+      var a = document.getElementById('hud-ach');
+      if (s) s.textContent = totalStars();
+      if (a) a.textContent = achCount();
+    }
+
+    RM.addEventListener && RM.addEventListener('change', function (e) {
+      reduced = e.matches;
+      if (reduced && cursorRaf) { cancelAnimationFrame(cursorRaf); cursorRaf = 0; }
+    });
+
+    return {
+      save: save, persist: persist, sfx: sfx, setSound: setSound, audio: audio,
+      burst: burst, burstSvg: burstSvg, svgPointToScreen: svgPointToScreen,
+      shake: shake, flash: flash, toast: toast,
+      level: level, complete: complete, unlocked: unlocked, setFree: setFree, resetAll: resetAll, totalStars: totalStars,
+      achievement: achievement, initCursor: initCursor,
+      achCatalog: ACH_CATALOG, achGot: achGot, achCount: achCount, updateHud: updateHud,
+      isReduced: function () { return reduced; },
+      quality: function () { return quality; },
+      autoDegrade: autoDegrade
+    };
+  })();
 
   function $(sel, root) { return (root || document).querySelector(sel); }
   function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
@@ -699,6 +981,7 @@
     var g = svg._camera;
     function apply() {
       g.setAttribute('transform', 'translate(' + cam.x.toFixed(2) + ' ' + cam.y.toFixed(2) + ') scale(' + cam.k.toFixed(4) + ')');
+      if (!svg.dataset.noPan) svg.style.touchAction = cam.k > 1.02 ? 'none' : 'pan-y';
     }
     function vb() { return svg.viewBox.baseVal; }
     function point(evt) {
@@ -708,6 +991,7 @@
       return m ? pt.matrixTransform(m.inverse()) : null;
     }
     function zoom(factor, anchor) {
+      stopAuto();
       var k2 = clamp(cam.k * factor, 0.6, 3.2);
       var box = vb();
       var p = anchor || { x: box.x + box.width / 2, y: box.y + box.height / 2 };
@@ -739,7 +1023,7 @@
       '<button type="button" data-cam="in" aria-label="放大">+</button>' +
       '<button type="button" data-cam="out" aria-label="缩小">−</button>' +
       '<button type="button" data-cam="reset" aria-label="复位视角">⟲</button>' +
-      '<button type="button" data-cam="full" aria-label="全屏展台">⛶</button>';
+      '<button type="button" data-cam="auto" class="cam-auto" aria-label="自动运镜">运镜</button>';
     stage.appendChild(tools);
     tools.addEventListener('click', function (e) {
       var b = e.target.closest('button');
@@ -748,11 +1032,8 @@
       var mode = b.dataset.cam;
       if (mode === 'in') zoom(1.18);
       else if (mode === 'out') zoom(1 / 1.18);
-      else if (mode === 'reset') { animateTo({ k: 1, x: 0, y: 0 }, 320); }
-      else if (mode === 'full') {
-        if (document.fullscreenElement) { document.exitFullscreen(); }
-        else if (stage.requestFullscreen) { stage.requestFullscreen(); }
-      }
+      else if (mode === 'reset') { stopAuto(); animateTo({ k: 1, x: 0, y: 0 }, 320); }
+      else if (mode === 'auto') { if (autoTimer) stopAuto(); else startAuto(); }
     });
 
     svg.addEventListener('wheel', function (e) {
@@ -764,6 +1045,7 @@
     var panning = false, moved = false, sx = 0, sy = 0, ox = 0, oy = 0;
     svg.addEventListener('pointerdown', function (e) {
       if (svg.dataset.noPan || e.button !== 0) return;
+      stopAuto();
       panning = true; moved = false;
       sx = e.clientX; sy = e.clientY; ox = cam.x; oy = cam.y;
     });
@@ -783,7 +1065,37 @@
       if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; }
     }, true);
 
-    apply();
+    /* 自动运镜：缓慢推拉与漂移，离开页面自动停止 */
+    var autoTimer = null, t = 0;
+    function startAuto() {
+      t = 0;
+      tools.querySelector('.cam-auto').classList.add('on');
+      autoTimer = setInterval(function () {
+        if (!svg.isConnected) { stopAuto(); return; }
+        t += 0.045;
+        cam.k = 1.06 + 0.06 * Math.sin(t * 0.6);
+        cam.x = 10 * Math.sin(t * 0.4);
+        cam.y = 7 * Math.cos(t * 0.33);
+        apply();
+      }, 45);
+    }
+    function stopAuto() {
+      if (!autoTimer) return;
+      clearInterval(autoTimer);
+      autoTimer = null;
+      tools.querySelector('.cam-auto').classList.remove('on');
+    }
+
+    svg._camApi = { zoom: zoom, animateTo: animateTo, stopAuto: stopAuto, apply: apply };
+
+    /* 入场运镜：轻微推近后回到正位 */
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      cam.k = 1.07;
+      apply();
+      animateTo({ k: 1, x: 0, y: 0 }, 650);
+    } else {
+      apply();
+    }
   }
   function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
   function tween(duration, onFrame, onDone) {
@@ -877,8 +1189,9 @@
     var cSq = E('polygon', { fill: 'var(--accent)', 'fill-opacity': 0.22, stroke: 'var(--accent)', 'stroke-width': 1.4 }, gSq);
     var aSq = E('rect', { fill: 'var(--accent)', 'fill-opacity': 0.16, stroke: 'var(--accent)', 'stroke-width': 1.2 }, gSq);
     var bSq = E('rect', { fill: 'var(--accent)', 'fill-opacity': 0.16, stroke: 'var(--accent)', 'stroke-width': 1.2 }, gSq);
-    var tris = [0, 1, 2, 3].map(function () {
-      return E('polygon', { fill: 'var(--accent)', 'fill-opacity': 0.8, stroke: '#fffdf8', 'stroke-width': 1.4, class: 'tri-hover' }, gTri);
+    var PAIR_COLORS = ['#b3562f', '#c9782f', '#b3562f', '#c9782f'];
+    var tris = [0, 1, 2, 3].map(function (i) {
+      return E('polygon', { fill: PAIR_COLORS[i], 'fill-opacity': 0.84, stroke: '#fffdf8', 'stroke-width': 1.5, class: 'tri-hover' }, gTri);
     });
     var cText = E('text', { class: 'svg-label svg-value', 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 17 }, gLab);
     var aText = E('text', { class: 'svg-label svg-value', 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 15 }, gLab);
@@ -890,12 +1203,23 @@
     var state = { a: 3, b: 4, t: 0 };
     var cancel = null;
     var note = $('.stage-note', root);
+    var gGhost = E('g', {}, svg);
+    /* 纯平移重排：无需旋转，每块与目标虚线框朝向完全一致；左上角 #3 不动，其余 3 块直接平移滑入 */
+    var MOVING = [0, 1, 2];
+    var PIECE_NUM = { 0: '1', 1: '2', 2: '3' };
+    var solved = [false, false, false, true];
+    var solvedCount = 0, missCount = 0, allSolved = false;
+    var ghosts = [], arrows = [];
+    var defs = E('defs', {}, svg);
+    var marker = E('marker', { id: 'pyth-arr', viewBox: '0 0 10 10', refX: 7, refY: 5, markerWidth: 5, markerHeight: 5, orient: 'auto-start-reverse' }, defs);
+    E('path', { d: 'M1 1 L9 5 L1 9 z', fill: 'var(--accent)' }, marker);
 
     function hint() {
       var t = state.t;
-      if (t < 0.02) note.textContent = '四个直角三角形围住中间那块斜着的正方形，它的面积是 c²。点一下图形，让它们换个摆法。';
-      else if (t > 0.98) note.textContent = '三角形没变大变小，大正方形也没变，只是空白分成了 a² 和 b² 两块。空白面积相等，所以 c² = a² + b²。';
-      else note.textContent = '仔细看：三角形只是在搬家，总面积不变，大正方形也还是原来那个。';
+      if (!allSolved) note.textContent = '顺着箭头把 1、2、3 号三角形直接平移滑进同色虚线框（无需旋转，已完成 ' + solvedCount + '/3）。不想拖？点「自动归位」。';
+      else if (t < 0.02) note.textContent = '四个直角三角形围住中间那块斜着的正方形，它的面积是 c²。点一下图形或拖动进度，看它们平移拼成两个矩形。';
+      else if (t > 0.98) note.textContent = '三角形只是平移换位、面积丝毫未变，空白从 c² 变成了 b² 与 a² 两块——所以 c² = a² + b²。';
+      else note.textContent = '仔细看：三角形全程只做平移不旋转，大正方形也还是原来那个。';
     }
 
     function draw() {
@@ -905,7 +1229,6 @@
       function X(x) { return 20 + x * sc; }
       function Y(y) { return 360 - y * sc; }
 
-      // 顶点顺序：[直角顶点, 直角边 a 的端点, 直角边 b 的端点]
       var A = [
         [[0, 0], [a, 0], [0, b]],
         [[S, 0], [S, a], [a, 0]],
@@ -913,30 +1236,71 @@
         [[0, S], [b, S], [0, b]]
       ];
       var B = [
-        [[a, a], [a, 0], [S, a]],
-        [[S, 0], [S, a], [a, 0]],
-        [[0, S], [a, S], [0, a]],
-        [[a, a], [0, a], [a, S]]
+        [[b, 0], [S, 0], [b, b]],
+        [[b, b], [b, S], [0, b]],
+        [[S, b], [b, b], [S, 0]],
+        [[0, S], [b, S], [0, b]]
       ];
 
       tris.forEach(function (poly, i) {
         var cx = 0, cy = 0;
+        var effT = allSolved ? t : (solved[i] ? 1 : 0);
         var pts = A[i].map(function (p, j) {
           var q = B[i][j];
-          var x = p[0] + (q[0] - p[0]) * t;
-          var y = p[1] + (q[1] - p[1]) * t;
+          var x = p[0] + (q[0] - p[0]) * effT;
+          var y = p[1] + (q[1] - p[1]) * effT;
           cx += x / 3; cy += y / 3;
           return X(x).toFixed(2) + ',' + Y(y).toFixed(2);
         }).join(' ');
         poly.setAttribute('points', pts);
+        poly.style.cursor = (!allSolved && !solved[i]) ? 'grab' : 'pointer';
         triNums[i].setAttribute('x', X(cx).toFixed(2));
         triNums[i].setAttribute('y', Y(cy).toFixed(2));
-        triNums[i].textContent = num(a * b / 2);
+        if (!allSolved) {
+          triNums[i].textContent = i === 3 ? '锚点' : PIECE_NUM[i];
+        } else {
+          triNums[i].textContent = num(a * b / 2);
+        }
       });
+
+      /* 解谜槽位 + 箭头指引 */
+      if (!ghosts.length) {
+        for (var gi = 0; gi < 4; gi++) {
+          ghosts.push({
+            poly: E('polygon', { fill: PAIR_COLORS[gi], 'fill-opacity': 0.08, stroke: PAIR_COLORS[gi], 'stroke-width': 1.6, 'stroke-dasharray': '5 4', class: 'dash-flow', 'pointer-events': 'none' }, gGhost),
+            num: E('text', { class: 'svg-tiny', 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: PAIR_COLORS[gi], opacity: 0.9, 'pointer-events': 'none' }, gGhost)
+          });
+          arrows.push(E('line', { stroke: PAIR_COLORS[gi], 'stroke-width': 1.5, 'stroke-dasharray': '4 3', 'marker-end': 'url(#pyth-arr)', opacity: 0.72, 'pointer-events': 'none' }, gGhost));
+        }
+      }
+      for (var gj = 0; gj < 4; gj++) {
+        var showGhost = !allSolved && !solved[gj];
+        ghosts[gj].poly.setAttribute('opacity', showGhost ? 1 : 0);
+        ghosts[gj].num.setAttribute('opacity', showGhost ? 0.9 : 0);
+        arrows[gj].setAttribute('opacity', showGhost ? 0.72 : 0);
+        if (showGhost) {
+          var acx = 0, acy = 0, gcx = 0, gcy = 0;
+          A[gj].forEach(function (p) { acx += p[0] / 3; acy += p[1] / 3; });
+          ghosts[gj].poly.setAttribute('points', B[gj].map(function (p) {
+            gcx += p[0] / 3; gcy += p[1] / 3;
+            return X(p[0]).toFixed(2) + ',' + Y(p[1]).toFixed(2);
+          }).join(' '));
+          ghosts[gj].num.setAttribute('x', X(gcx).toFixed(2));
+          ghosts[gj].num.setAttribute('y', Y(gcy).toFixed(2));
+          ghosts[gj].num.textContent = '放 ' + PIECE_NUM[gj];
+          var x1 = X(acx), y1 = Y(acy), x2 = X(gcx), y2 = Y(gcy);
+          var dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy) || 1;
+          var pad = Math.min(20, len * 0.28);
+          arrows[gj].setAttribute('x1', (x1 + dx / len * pad).toFixed(1));
+          arrows[gj].setAttribute('y1', (y1 + dy / len * pad).toFixed(1));
+          arrows[gj].setAttribute('x2', (x2 - dx / len * pad).toFixed(1));
+          arrows[gj].setAttribute('y2', (y2 - dy / len * pad).toFixed(1));
+        }
+      }
 
       topLabel.textContent = '大正方形 (a + b)² = ' + num(S * S);
 
-      var cOp = clamp(1 - t * 1.7, 0, 1);
+      var cOp = allSolved ? clamp(1 - t * 1.7, 0, 1) : Math.max(0.15, 1 - solvedCount / MOVING.length * 0.85);
       cSq.setAttribute('points', [[a, 0], [S, a], [b, S], [0, b]].map(function (p) {
         return X(p[0]).toFixed(2) + ',' + Y(p[1]).toFixed(2);
       }).join(' '));
@@ -946,25 +1310,25 @@
       cText.setAttribute('opacity', cOp.toFixed(3));
       cText.textContent = 'c² = ' + num(a * a + b * b);
 
-      var sqOp = clamp((t - 0.3) / 0.5, 0, 1);
-      aSq.setAttribute('x', X(0).toFixed(2));
-      aSq.setAttribute('y', Y(a).toFixed(2));
-      aSq.setAttribute('width', (a * sc).toFixed(2));
-      aSq.setAttribute('height', (a * sc).toFixed(2));
-      aSq.setAttribute('opacity', sqOp.toFixed(3));
-      bSq.setAttribute('x', X(a).toFixed(2));
-      bSq.setAttribute('y', Y(S).toFixed(2));
+      var sqOp = allSolved ? clamp((t - 0.3) / 0.5, 0, 1) : 0;
+      bSq.setAttribute('x', X(0).toFixed(2));
+      bSq.setAttribute('y', Y(b).toFixed(2));
       bSq.setAttribute('width', (b * sc).toFixed(2));
       bSq.setAttribute('height', (b * sc).toFixed(2));
       bSq.setAttribute('opacity', sqOp.toFixed(3));
-      aText.setAttribute('x', X(a / 2).toFixed(2));
-      aText.setAttribute('y', Y(a / 2).toFixed(2));
-      aText.setAttribute('opacity', sqOp.toFixed(3));
-      aText.textContent = 'a² = ' + num(a * a);
-      bText.setAttribute('x', X(a + b / 2).toFixed(2));
-      bText.setAttribute('y', Y(a + b / 2).toFixed(2));
+      aSq.setAttribute('x', X(b).toFixed(2));
+      aSq.setAttribute('y', Y(S).toFixed(2));
+      aSq.setAttribute('width', (a * sc).toFixed(2));
+      aSq.setAttribute('height', (a * sc).toFixed(2));
+      aSq.setAttribute('opacity', sqOp.toFixed(3));
+      bText.setAttribute('x', X(b / 2).toFixed(2));
+      bText.setAttribute('y', Y(b / 2).toFixed(2));
       bText.setAttribute('opacity', sqOp.toFixed(3));
       bText.textContent = 'b² = ' + num(b * b);
+      aText.setAttribute('x', X(b + a / 2).toFixed(2));
+      aText.setAttribute('y', Y(b + a / 2).toFixed(2));
+      aText.setAttribute('opacity', sqOp.toFixed(3));
+      aText.textContent = 'a² = ' + num(a * a);
 
       var lineA = $('#ex1-line-a', root), lineB = $('#ex1-line-b', root);
       if (lineA && lineB) {
@@ -1015,12 +1379,25 @@
       readout(); draw();
     });
     st.addEventListener('input', function () {
+      if (!allSolved) {
+        st.value = 0; state.t = 0; ot.textContent = '0%';
+        note.textContent = '重排还没解锁：先把四个三角形拖进虚线框，或点「自动归位」。';
+        draw();
+        return;
+      }
       if (cancel) { cancel(); cancel = null; }
       state.t = Number(st.value) / 100;
       ot.textContent = Math.round(state.t * 100) + '%';
       draw();
+      if (allSolved && state.t >= 0.999) fireClear();
     });
     $('#ex1-play', root).addEventListener('click', function () {
+      if (!allSolved) {
+        note.textContent = '先把四个三角形拖进虚线框（或点「自动归位」），再播放重排。';
+        GAME.sfx('wrong');
+        GAME.shake(stage, 2);
+        return;
+      }
       if (cancel) { cancel(); cancel = null; }
       state.t = 0; st.value = 0; ot.textContent = '0%';
       draw();
@@ -1032,8 +1409,169 @@
       draw();
     });
     stage.addEventListener('click', function () {
+      if (!allSolved) return;
       animateTo(state.t < 0.5 ? 1 : 0);
     });
+
+    /* ---- 解谜：把三角形拖进目标槽位 ---- */
+    svg.dataset.noPan = '1';
+    svg.style.touchAction = 'none';
+    var geoCache = null, drag = null;
+    function geoNow() {
+      var a = state.a, b = state.b, S = a + b, sc = 340 / S;
+      return {
+        S: S, sc: sc,
+        X: function (x) { return 20 + x * sc; },
+        Y: function (y) { return 360 - y * sc; },
+        A: [
+          [[0, 0], [a, 0], [0, b]],
+          [[S, 0], [S, a], [a, 0]],
+          [[S, S], [b, S], [S, a]],
+          [[0, S], [b, S], [0, b]]
+        ],
+        B: [
+          [[b, 0], [S, 0], [b, b]],
+          [[b, b], [b, S], [0, b]],
+          [[S, b], [b, b], [S, 0]],
+          [[0, S], [b, S], [0, b]]
+        ]
+      };
+    }
+    function centroid(pts) {
+      var x = 0, y = 0;
+      pts.forEach(function (p) { x += p[0] / 3; y += p[1] / 3; });
+      return [x, y];
+    }
+    function localPoint(e) {
+      var pt = svg.createSVGPoint();
+      pt.x = e.clientX; pt.y = e.clientY;
+      var m = svg.getScreenCTM();
+      if (!m) return null;
+      var l = pt.matrixTransform(m.inverse());
+      var cam = svg._cam;
+      return { x: (l.x - cam.x) / cam.k, y: (l.y - cam.y) / cam.k };
+    }
+    function solveTri(i, silent) {
+      if (solved[i]) return;
+      solved[i] = true; solvedCount++;
+      tris[i].removeAttribute('transform');
+      tris[i].removeAttribute('data-drag');
+      if (!silent) {
+        GAME.sfx('snap');
+        var g = geoNow();
+        var c = centroid(g.B[i]);
+        GAME.burstSvg(svg, g.X(c[0]), g.Y(c[1]), '#b3562f', 12, 2.4);
+        GAME.shake(stage, 2);
+      }
+      if (solvedCount === MOVING.length && !allSolved) {
+        allSolved = true;
+        state.t = 1;
+        st.value = 100;
+        ot.textContent = '100%';
+        delete svg.dataset.noPan;
+        svg.style.touchAction = 'pan-y';
+        draw();
+        fireClear();
+      } else {
+        draw();
+      }
+    }
+    function autoSolve() {
+      if (allSolved) return;
+      var pending = MOVING.filter(function (i) { return !solved[i]; });
+      pending.forEach(function (i, idx) {
+        setTimeout(function () {
+          if (!svg.isConnected || solved[i]) return;
+          solveTri(i, false);
+        }, idx * 220);
+      });
+    }
+    var autoBtn = document.getElementById('ex1-auto');
+    if (autoBtn) autoBtn.addEventListener('click', autoSolve);
+
+    tris.forEach(function (poly, i) {
+      if (!solved[i]) poly.setAttribute('data-drag', '');
+      poly.addEventListener('pointerdown', function (e) {
+        if (allSolved || solved[i] || e.button > 0) return;
+        var lp = localPoint(e);
+        if (!lp) return;
+        geoCache = geoNow();
+        var c = centroid(geoCache.A[i]);
+        drag = { i: i, sx: lp.x, sy: lp.y, cx: geoCache.X(c[0]), cy: geoCache.Y(c[1]) };
+        try { poly.setPointerCapture(e.pointerId); } catch (err) {}
+        poly.setAttribute('fill-opacity', '0.95');
+        GAME.sfx('pick');
+        e.preventDefault();
+        e.stopPropagation();
+      });
+      poly.addEventListener('pointermove', function (e) {
+        if (!drag || drag.i !== i) return;
+        var lp = localPoint(e);
+        if (!lp) return;
+        var dx = lp.x - drag.sx, dy = lp.y - drag.sy;
+        poly.setAttribute('transform', 'translate(' + dx.toFixed(2) + ' ' + dy.toFixed(2) + ')');
+        var g = geoCache || geoNow();
+        var tc = centroid(g.B[i]);
+        var dist = Math.hypot((drag.cx + dx) - g.X(tc[0]), (drag.cy + dy) - g.Y(tc[1]));
+        if (ghosts[i]) ghosts[i].poly.setAttribute('fill-opacity', dist < g.sc * 1.15 ? 0.34 : 0.08);
+        e.preventDefault();
+      });
+      function endDrag(e) {
+        if (!drag || drag.i !== i) return;
+        var lp = localPoint(e);
+        var g = geoCache || geoNow();
+        var tc = centroid(g.B[i]);
+        var tx = g.X(tc[0]), ty = g.Y(tc[1]);
+        var dropped = false;
+        if (lp) {
+          var dx = lp.x - drag.sx, dy = lp.y - drag.sy;
+          var nx = drag.cx + dx, ny = drag.cy + dy;
+          var dist = Math.sqrt((nx - tx) * (nx - tx) + (ny - ty) * (ny - ty));
+          if (dist < g.sc * 1.05) {
+            solveTri(i, false);
+            dropped = true;
+          }
+        }
+        if (!dropped) {
+          missCount++;
+          GAME.sfx('drop');
+          var cur = poly.getAttribute('transform') || '';
+          var m2 = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(cur);
+          var ox = m2 ? parseFloat(m2[1]) : 0, oy = m2 ? parseFloat(m2[2]) : 0;
+          if (!GAME.isReduced()) {
+            tween(340, function (p) {
+              poly.setAttribute('transform', 'translate(' + (ox * (1 - p)).toFixed(2) + ' ' + (oy * (1 - p)).toFixed(2) + ')');
+            }, function () { poly.removeAttribute('transform'); });
+          } else {
+            poly.removeAttribute('transform');
+          }
+        }
+        poly.setAttribute('fill-opacity', '0.84');
+        if (ghosts[i]) ghosts[i].poly.setAttribute('fill-opacity', 0.08);
+        drag = null;
+      }
+      poly.addEventListener('pointerup', endDrag);
+      poly.addEventListener('pointercancel', endDrag);
+    });
+
+    /* 重排完成 → 高潮演出 */
+    var ex1Done = false;
+    function fireClear() {
+      if (ex1Done || !svg.isConnected || state.t < 0.98) return;
+      ex1Done = true;
+      var stars = missCount === 0 ? 3 : (missCount <= 2 ? 2 : 1);
+      levelClear(root, EXHIBITS[0], stars, 'c² = a² + b²', {
+        note: '空白面积相等，所以 c² = a² + b²。换个 a、b 比例，再来一局。'
+      });
+    }
+    var origAnimateTo = animateTo;
+    animateTo = function (target) {
+      origAnimateTo(target);
+      if (target === 1) {
+        var wait = Math.max(400, 1400 * Math.abs(1 - state.t));
+        setTimeout(fireClear, wait + 80);
+      }
+    };
 
     readout();
     draw();
@@ -1041,329 +1579,282 @@
   }
 
   /* =========================================================
-     展品 2：圆面积 · 扇形重排
+     展品 2：奇数和 · L 形生长
      ========================================================= */
-  function initCircle(root) {
+  function initOdd(root) {
     var stage = $('.stage', root);
-    var svg = SVG(stage, '0 0 420 420', '圆被切成扇形并重新排成矩形，说明圆面积的示意图');
+    var svg = SVG(stage, '0 0 400 400', '奇数和的 L 形生长示意图');
     var g = E('g', {}, svg);
+    var n = 7, p = 1, cancel = null;
+    var ex2Done = false, interacted = false;
+    var cells = [], layerLabels = [], hoverLayer = 0, lastM = -1;
     var note = $('.stage-note', root);
-
-    var CX = 210, CY = 205, R = 110;
-    var TWO = Math.PI * 2;
-    var BAND = CY - R / 2;
-    var COLORS = ['#a86a14', '#c98a2a'];
-    var SEG = 6;
-    var slices = 32, p = 0, cancel = null;
-    var wedges = [], dimLine = null, dimTicks = [], dimLabel = null;
 
     function build() {
       while (g.firstChild) g.removeChild(g.firstChild);
-      wedges = []; dimTicks = [];
-      var delta = TWO / slices, half = delta / 2;
-      var w = 2 * R * Math.sin(half);
-      var span = (slices + 1) * w / 2;
-      var x0 = CX - span / 2 + w / 2;
-      for (var i = 0; i < slices; i++) {
-        var even = i % 2 === 0;
-        var beta = (i + 0.5) * delta;
-        var ax = x0 + i * w / 2;
-        var ay = even ? BAND + R : BAND;
-        var pts = [{ cx: CX, cy: CY, rx: ax, ry: ay }];
-        for (var k = 0; k <= SEG; k++) {
-          var a = -half + delta * k / SEG;
-          var cxp = CX + R * Math.sin(beta + a);
-          var cyp = CY - R * Math.cos(beta + a);
-          var lx = R * Math.sin(a), ly = -R * Math.cos(a);
-          pts.push({
-            cx: cxp, cy: cyp,
-            rx: ax + (even ? lx : -lx),
-            ry: ay + (even ? ly : -ly)
-          });
+      cells = []; layerLabels = [];
+      var box = 320;
+      var size = box / n;
+      var ox = (400 - box) / 2;
+      var oy = (400 - box) / 2;
+      for (var layer = 1; layer <= n; layer++) {
+        for (var j = 0; j < n; j++) {
+          for (var i = 0; i < n; i++) {
+            if (Math.max(i, j) !== layer - 1) continue;
+            var cx = ox + i * size + size / 2;
+            var cy = oy + (n - 1 - j) * size + size / 2;
+            var r = E('rect', {
+              rx: Math.max(1, size * 0.07),
+              fill: ODD_COLORS[layer - 1],
+              stroke: '#fffdf8',
+              'stroke-width': 1
+            }, g);
+            r._cx = cx; r._cy = cy; r._s = size - Math.max(1.6, size * 0.1); r._layer = layer;
+            var t = E('title', {}, r);
+            t.textContent = '第 ' + layer + ' 层：' + (2 * layer - 1) + ' 块';
+            cells.push(r);
+          }
         }
-        var el = E('polygon', { fill: COLORS[i % 2], stroke: 'none' }, g);
-        el._pts = pts;
-        wedges.push(el);
+        var lbl = E('text', {
+          x: ox + (layer - 1) * size + size / 2,
+          y: oy + (n - layer) * size + size / 2,
+          'text-anchor': 'middle', 'dominant-baseline': 'central',
+          class: 'svg-tri-num', 'font-size': Math.max(9, size * 0.34).toFixed(1)
+        }, g);
+        lbl.textContent = 2 * layer - 1;
+        lbl._layer = layer;
+        layerLabels.push(lbl);
       }
-      dimLine = E('line', { stroke: '#8a8478', 'stroke-width': 1, opacity: 0 }, g);
-      for (var t = 0; t < 2; t++) dimTicks.push(E('line', { stroke: '#8a8478', 'stroke-width': 1, opacity: 0 }, g));
-      dimLabel = E('text', {
-        'text-anchor': 'middle', class: 'svg-value', 'font-size': 11.5, fill: '#8a8478', opacity: 0
-      }, g);
-      dimLabel.textContent = '宽 ≈ πr';
-      dimLine._span = span;
-      layout();
+      lastM = -1;
+      paint();
     }
 
-    function layout() {
-      wedges.forEach(function (el) {
-        el.setAttribute('points', el._pts.map(function (q) {
-          return (q.cx + (q.rx - q.cx) * p).toFixed(2) + ',' + (q.cy + (q.ry - q.cy) * p).toFixed(2);
-        }).join(' '));
+    function paint() {
+      cells.forEach(function (r) {
+        var vis = clamp(p - (r._layer - 1), 0, 1);
+        if (vis <= 0) {
+          r.setAttribute('opacity', 0);
+          r.setAttribute('width', 0);
+          r.setAttribute('height', 0);
+          return;
+        }
+        var s = r._s * (0.6 + 0.4 * vis);
+        var op = vis;
+        if (hoverLayer && r._layer !== hoverLayer) op *= 0.25;
+        r.setAttribute('opacity', op.toFixed(3));
+        r.setAttribute('x', (r._cx - s / 2).toFixed(2));
+        r.setAttribute('y', (r._cy - s / 2).toFixed(2));
+        r.setAttribute('width', s.toFixed(2));
+        r.setAttribute('height', s.toFixed(2));
       });
-      var span = dimLine._span;
-      var o = clamp((p - 0.82) / 0.18, 0, 1);
-      var dy = BAND + R + 30;
-      dimLine.setAttribute('x1', (CX - span / 2).toFixed(2));
-      dimLine.setAttribute('x2', (CX + span / 2).toFixed(2));
-      dimLine.setAttribute('y1', dy);
-      dimLine.setAttribute('y2', dy);
-      dimLine.setAttribute('opacity', o.toFixed(3));
-      dimTicks[0].setAttribute('x1', (CX - span / 2).toFixed(2));
-      dimTicks[0].setAttribute('x2', (CX - span / 2).toFixed(2));
-      dimTicks[1].setAttribute('x1', (CX + span / 2).toFixed(2));
-      dimTicks[1].setAttribute('x2', (CX + span / 2).toFixed(2));
-      dimTicks.forEach(function (t) {
-        t.setAttribute('y1', dy - 5);
-        t.setAttribute('y2', dy + 5);
-        t.setAttribute('opacity', o.toFixed(3));
+      layerLabels.forEach(function (lbl) {
+        var vis = clamp(p - (lbl._layer - 1), 0, 1);
+        var op = vis > 0.98 ? 1 : 0;
+        if (hoverLayer && lbl._layer !== hoverLayer) op *= 0.25;
+        lbl.setAttribute('opacity', op.toFixed(3));
       });
-      dimLabel.setAttribute('x', CX);
-      dimLabel.setAttribute('y', dy - 10);
-      dimLabel.setAttribute('opacity', o.toFixed(3));
       readout();
     }
 
     function readout() {
-      var area = Math.PI * R * R;
+      var m = clamp(Math.floor(p + 1e-6), 0, n);
+      if (m === lastM) return;
+      lastM = m;
+      var value, sub;
+      if (m === 0) {
+        value = '从 1 个方块开始';
+        sub = '第 1 层只有 1 块，本身就是一个 1 × 1 的正方形。';
+      } else {
+        var terms = [];
+        for (var k = 1; k <= m; k++) terms.push(2 * k - 1);
+        value = (m <= 5 ? terms.join(' + ') : terms.slice(0, 3).join(' + ') + ' + ⋯ + ' + (2 * m - 1)) + ' = ' + (m * m);
+        sub = m < n
+          ? '再包一层要 ' + (2 * m + 1) + ' 块，正好把 ' + m + ' × ' + m + ' 撑成 ' + (m + 1) + ' × ' + (m + 1) + '。'
+          : '包完第 ' + n + ' 层正好是 ' + n + ' × ' + n + ' = ' + (n * n) + ' 块，所以前 ' + n + ' 个奇数之和就是 ' + n + '²。';
+      }
       $('.readout', root).innerHTML =
-        '<p class="readout-title">切成扇形，重新拼一遍</p>' +
-        '<p class="formula">S = πr²</p>' +
-        '<p class="readout-value">' + slices + ' 块扇形 → 高 r，宽 ≈ πr</p>' +
-        '<p class="readout-sub">拼出来的图形近似一块矩形：高是半径 r，底边约等于半个圆周 πr，所以面积 ≈ πr × r = ' + area.toFixed(0) +
-        '（这里 r = ' + R + '）。扇形越多，边缘越平直，就越接近真正的矩形。</p>';
-      if (p < 0.05) note.textContent = '点「展开成矩形」，或者慢慢拖「展开进度」：扇形会一边转动一边落到位置上。';
-      else if (p > 0.95) note.textContent = '拼好了：上下两排各占一半的弧，合起来是整条圆周；高度始终是半径。矩形面积就是 πr²。';
-      else note.textContent = '扇形正在一边转身一边归位——注意每一块的弧最后都躺到了上边或下边。';
+        '<p class="readout-title">每包一层，就多加一个奇数</p>' +
+        '<p class="formula">1 + 3 + 5 + ⋯ + (2n − 1) = n²</p>' +
+        '<p class="readout-value">' + value + '</p>' +
+        '<p class="readout-sub">' + sub + '</p>';
+      if (m === 0) note.textContent = '点「逐层生长」，或用 +1 层一层一层看：每个 L 形外壳上的数字就是它用掉的方块数。';
+      else if (m < n) note.textContent = '现在是 ' + m + ' × ' + m + '。外面这层 L 形用了 ' + (2 * m - 1) + ' 块，正好是第 ' + m + ' 个奇数。';
+      else note.textContent = '每一层都是下一个奇数，合起来刚好是一个 n × n 的正方形——这就是前 n 个奇数之和等于 n²。';
+      if (interacted && m === n && n >= 4 && !ex2Done) {
+        ex2Done = true;
+        levelClear(root, EXHIBITS[1], 3, '1 + 3 + ⋯ + (2n−1) = n²', { best: n });
+      }
     }
 
-    var sn = $('#ex2-n', root), on = $('#ex2-n-v', root);
-    var st = $('#ex2-t', root), ot = $('#ex2-t-v', root);
-    sn.addEventListener('input', function () {
-      slices = Number(sn.value);
-      on.textContent = slices;
+    function setN(v) {
+      n = clamp(v, 1, 12);
+      var sn = $('#ex2-n', root);
+      sn.value = n;
+      $('#ex2-n-v', root).textContent = n;
       if (cancel) { cancel(); cancel = null; }
+      hoverLayer = 0;
+      p = n;
       build();
-    });
-    st.addEventListener('input', function () {
-      if (cancel) { cancel(); cancel = null; }
-      p = Number(st.value) / 100;
-      ot.textContent = Math.round(p * 100) + '%';
-      layout();
-    });
+    }
+
+    $('#ex2-n', root).addEventListener('input', function () { interacted = true; setN(Number(this.value)); });
     $('#ex2-play', root).addEventListener('click', function () {
+      interacted = true;
       if (cancel) cancel();
-      p = 0; st.value = 0; ot.textContent = '0%'; layout();
-      cancel = tween(1500, function (v) {
-        p = v;
-        st.value = Math.round(v * 100);
-        ot.textContent = Math.round(v * 100) + '%';
-        layout();
+      p = 0; paint();
+      cancel = tween(Math.max(1000, n * 260), function (v) {
+        p = v * n;
+        paint();
       }, function () { cancel = null; });
     });
     $('#ex2-reset', root).addEventListener('click', function () {
       if (cancel) { cancel(); cancel = null; }
-      p = 0; st.value = 0; ot.textContent = '0%';
-      layout();
+      p = 0; paint();
     });
+    $('#ex2-minus', root).addEventListener('click', function () { interacted = true; setN(n - 1); });
+    $('#ex2-plus', root).addEventListener('click', function () { interacted = true; setN(n + 1); });
+    g.addEventListener('pointerover', function (e) {
+      if (e.target && e.target._layer) { hoverLayer = e.target._layer; paint(); }
+    });
+    g.addEventListener('pointerleave', function () { hoverLayer = 0; paint(); });
 
     build();
+    if (!GAME.isReduced()) {
+      p = 0; paint();
+      cancel = tween(1600, function (v) {
+        if (interacted) return;
+        p = 1 + v * (n - 1);
+        paint();
+      }, function () { cancel = null; });
+    }
     return function () { if (cancel) cancel(); };
   }
 
   /* =========================================================
-     展品 3：三角形内角和 · 三个角拼成直线
+     展品 3：前 n 个自然数和 · 双三角拼矩形
      ========================================================= */
-  function initTriSum(root) {
+  function initSum(root) {
     var stage = $('.stage', root);
-    var svg = SVG(stage, '0 0 420 430', '把三角形的三个角拼到同一条直线上，说明内角和为 180 度');
-    svg.style.touchAction = 'none';
-    svg.dataset.noPan = '1';
+    var n = 5, t = 0, cancel = null;
+    var ex3Done = false;
+    var svg = null, gA, gB, gRect, bDots = [], rectOutline = null, rectLabel = null, geo = null;
+    var aCount = null, centerLabel = null, note = $('.stage-note', root);
 
-    var gTri = E('g', {}, svg);
-    var gWedge = E('g', {}, svg);
-    var note = $('.stage-note', root);
-    var COLORS = ['#c9772f', '#2f7f74', '#7d5896'];
-    var NAMES = ['A', 'B', 'C'];
-    var V = [{ x: 108, y: 214 }, { x: 322, y: 214 }, { x: 196, y: 76 }];
-    var APEX = { x: 210, y: 360 }, RS = 128, RC = 26;
-    var p = 1, cancel = null, dragIdx = -1;
-    var tri = null, handles = [], cornerArcs = [], cornerLabels = [], wedges = [];
-    var baseLine = null, baseLabel = null;
-    var angles = [];
+    function build() {
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      var PAD = 18;
+      var u = Math.min((380 - PAD * 2) / (n + 1), (380 - PAD * 2) / (2 * n + 0.8));
+      var W = (n + 1) * u + PAD * 2;
+      var H = (2 * n + 0.8) * u + PAD * 2;
+      var top = PAD + (n + 0.8) * u;
+      geo = { u: u, top: top, cx: PAD + n * u / 2, cy: top + n * u / 2 };
 
-    function compute() {
-      var out = [];
-      for (var i = 0; i < 3; i++) {
-        var a = V[(i + 1) % 3], b = V[(i + 2) % 3], c = V[i];
-        var ux = a.x - c.x, uy = a.y - c.y;
-        var vx = b.x - c.x, vy = b.y - c.y;
-        var lu = Math.sqrt(ux * ux + uy * uy), lv = Math.sqrt(vx * vx + vy * vy);
-        var deg = Math.acos(clamp((ux * vx + uy * vy) / (lu * lv), -1, 1)) * 180 / Math.PI;
-        var bis = Math.atan2(uy / lu + vy / lv, ux / lu + vx / lv) * 180 / Math.PI;
-        out.push({ deg: deg, bis: bis });
+      svg = SVG(stage, '0 0 ' + W.toFixed(1) + ' ' + H.toFixed(1), '前 n 个自然数之和的双三角拼合示意图');
+      gRect = E('g', {}, svg);
+      gA = E('g', {}, svg);
+      gB = E('g', {}, svg);
+
+      rectOutline = E('rect', {
+        x: PAD, y: top, width: (n + 1) * u, height: n * u,
+        fill: 'none', stroke: INK, 'stroke-width': 1, 'stroke-dasharray': '5 5', opacity: 0
+      }, gRect);
+      rectLabel = E('text', {
+        x: PAD + (n + 1) * u / 2, y: top - 9, 'text-anchor': 'middle',
+        class: 'svg-note', opacity: 0
+      }, gRect);
+      rectLabel.textContent = '每行 ' + (n + 1) + ' 个 × ' + n + ' 行 = ' + (n * (n + 1));
+
+      aCount = E('text', {
+        x: PAD + n * u - 4, y: top + 14, 'text-anchor': 'end',
+        class: 'svg-value', fill: 'var(--accent)', 'font-size': 13
+      }, gA);
+      aCount.textContent = '1+2+⋯+' + n + ' = ' + (n * (n + 1) / 2);
+      centerLabel = E('text', {
+        x: PAD + (n + 1) * u / 2, y: top + n * u / 2, 'text-anchor': 'middle',
+        'dominant-baseline': 'central', class: 'svg-value', fill: 'var(--accent)',
+        'font-size': Math.max(14, u * 0.7).toFixed(1), opacity: 0
+      }, gRect);
+      centerLabel.textContent = n + ' × ' + (n + 1) + ' = ' + (n * (n + 1));
+
+      bDots = [];
+      for (var r = 0; r < n; r++) {
+        for (var c = 0; c <= r; c++) {
+          var x = PAD + (c + 0.5) * u;
+          var y = top + (r + 0.5) * u;
+          E('circle', { cx: x, cy: y, r: (u * 0.34).toFixed(2), fill: 'var(--accent)', 'fill-opacity': 0.92 }, gA);
+          var d = E('circle', {
+            cx: x, cy: y, r: (u * 0.34).toFixed(2),
+            fill: '#9aa6c9', 'fill-opacity': 0.95, stroke: '#fffdf8', 'stroke-width': 1
+          }, gB);
+          d._x = x; d._y = y;
+          bDots.push(d);
+        }
       }
-      angles = out;
-    }
-
-    function wedgePath(deg, r) {
-      var h = deg * Math.PI / 360;
-      var x1 = (-r * Math.sin(h)).toFixed(2);
-      var y1 = (-r * Math.cos(h)).toFixed(2);
-      var x2 = (r * Math.sin(h)).toFixed(2);
-      return 'M0 0 L' + x1 + ' ' + y1 + ' A' + r + ' ' + r + ' 0 0 1 ' + x2 + ' ' + y1 + ' Z';
-    }
-
-    function cornerArc(i) {
-      var c = V[i], a = angles[i];
-      var t0 = (a.bis - a.deg / 2) * Math.PI / 180;
-      var t1 = (a.bis + a.deg / 2) * Math.PI / 180;
-      var ax = c.x + RC * Math.cos(t0), ay = c.y + RC * Math.sin(t0);
-      var bx = c.x + RC * Math.cos(t1), by = c.y + RC * Math.sin(t1);
-      return 'M' + c.x + ' ' + c.y + ' L' + ax.toFixed(2) + ' ' + ay.toFixed(2) +
-        ' A' + RC + ' ' + RC + ' 0 0 1 ' + bx.toFixed(2) + ' ' + by.toFixed(2) + ' Z';
-    }
-
-    function draw() {
-      compute();
-      tri.setAttribute('points', V.map(function (v) {
-        return v.x.toFixed(1) + ',' + v.y.toFixed(1);
-      }).join(' '));
-      var acc = 0;
-      for (var i = 0; i < 3; i++) {
-        var a = angles[i];
-        handles[i].setAttribute('cx', V[i].x.toFixed(2));
-        handles[i].setAttribute('cy', V[i].y.toFixed(2));
-        cornerArcs[i].setAttribute('d', cornerArc(i));
-        var rad = a.bis * Math.PI / 180;
-        cornerLabels[i].setAttribute('x', (V[i].x + Math.cos(rad) * (RC + 15)).toFixed(1));
-        cornerLabels[i].setAttribute('y', (V[i].y + Math.sin(rad) * (RC + 15)).toFixed(1));
-        cornerLabels[i].textContent = a.deg.toFixed(0) + '°';
-
-        var el = wedges[i];
-        el.setAttribute('d', wedgePath(a.deg, RS));
-        var r0 = a.bis + 90;
-        var r1 = 270 + acc + a.deg / 2;
-        while (r1 - r0 > 180) r1 -= 360;
-        while (r0 - r1 > 180) r1 += 360;
-        var rot = r0 + (r1 - r0) * p;
-        var tx = V[i].x + (APEX.x - V[i].x) * p;
-        var ty = V[i].y + (APEX.y - V[i].y) * p;
-        var s = RC / RS + (1 - RC / RS) * p;
-        el.setAttribute('transform',
-          'translate(' + tx.toFixed(2) + ' ' + ty.toFixed(2) + ') rotate(' + rot.toFixed(2) +
-          ') scale(' + s.toFixed(4) + ')');
-        acc += a.deg;
-      }
-      var o = clamp((p - 0.5) / 0.5, 0, 1);
-      baseLine.setAttribute('d',
-        'M' + (APEX.x - RS * 1.12).toFixed(1) + ' ' + APEX.y + ' L' + (APEX.x + RS * 1.12).toFixed(1) + ' ' + APEX.y);
-      baseLine.setAttribute('opacity', o.toFixed(3));
-      baseLabel.setAttribute('opacity', o.toFixed(3));
+      draw();
       readout();
     }
 
-    function readout() {
-      var d = angles.map(function (a) { return a.deg; });
-      var sum = d[0] + d[1] + d[2];
-      $('.readout', root).innerHTML =
-        '<p class="readout-title">三个角搬个家，刚好铺平</p>' +
-        '<p class="formula">∠A + ∠B + ∠C = 180°</p>' +
-        '<p class="readout-value">' + d[0].toFixed(1) + '° + ' + d[1].toFixed(1) + '° + ' + d[2].toFixed(1) + '° = ' + sum.toFixed(1) + '°</p>' +
-        '<p class="readout-sub">拖动三角形的任意顶点：三个角一直在变，可它们拼到同一条直线上时，总是正好铺满半个平面——不多不少 180°。</p>';
-      if (dragIdx >= 0) note.textContent = '正在拖动顶点 ' + NAMES[dragIdx] + '：三个角的大小都在变，但三者之和始终是 180°。';
-      else if (p > 0.95) note.textContent = '三段扇形正好铺满一条直线：A、B、C 三个角加起来就是 180°。拖动顶点再看，结果不会变。';
-      else if (p < 0.05) note.textContent = '三个角还留在三角形上。点「拼成直线」，看它们怎样搬下去。';
-      else note.textContent = '三个角正在搬向下面那条直线……';
-    }
-
-    function build() {
-      tri = E('polygon', {
-        fill: 'none', stroke: '#2b2d2b', 'stroke-width': 1.6, 'stroke-linejoin': 'round'
-      }, gTri);
-      for (var i = 0; i < 3; i++) {
-        cornerArcs.push(E('path', {
-          fill: COLORS[i], 'fill-opacity': 0.55, stroke: COLORS[i], 'stroke-width': 1
-        }, gTri));
-        cornerLabels.push(E('text', {
-          class: 'svg-value', 'font-size': 11.5, 'text-anchor': 'middle', 'dominant-baseline': 'central'
-        }, gTri));
-        var hd = E('circle', {
-          r: 9, fill: '#fffdf8', stroke: COLORS[i], 'stroke-width': 2.4, cursor: 'grab'
-        }, gTri);
-        hd._i = i;
-        handles.push(hd);
-        var wd = E('path', {
-          fill: COLORS[i], 'fill-opacity': 0.82, stroke: '#f6f2e9', 'stroke-width': 1
-        }, gWedge);
-        wd._i = i;
-        wedges.push(wd);
-      }
-      baseLine = E('path', { fill: 'none', stroke: '#2b2d2b', 'stroke-width': 1.6, opacity: 0 }, gWedge);
-      baseLabel = E('text', {
-        class: 'svg-value', 'font-size': 12, 'text-anchor': 'middle', fill: '#8a8478', opacity: 0
-      }, gWedge);
-      baseLabel.textContent = '一条直线 = 180°';
-      baseLabel.setAttribute('x', APEX.x);
-      baseLabel.setAttribute('y', APEX.y + 26);
-      draw();
-    }
-
-    function toLocal(evt) {
-      var pt = svg.createSVGPoint();
-      pt.x = evt.clientX; pt.y = evt.clientY;
-      var m = svg.getScreenCTM();
-      if (!m) return null;
-      var q = pt.matrixTransform(m.inverse());
-      var cam = svg._cam || { k: 1, x: 0, y: 0 };
-      return { x: (q.x - cam.x) / cam.k, y: (q.y - cam.y) / cam.k };
-    }
-
-    svg.addEventListener('pointerdown', function (e) {
-      var q = toLocal(e);
-      if (!q) return;
-      var best = -1, bd = 24;
-      V.forEach(function (v, i) {
-        var d = Math.sqrt((v.x - q.x) * (v.x - q.x) + (v.y - q.y) * (v.y - q.y));
-        if (d < bd) { bd = d; best = i; }
+    function draw() {
+      if (!geo) return;
+      var u = geo.u, Px = geo.cx, Py = geo.cy;
+      var ang = Math.PI * t;
+      var cosA = Math.cos(ang), sinA = Math.sin(ang);
+      var offX = u * t;
+      var offY = -(n + 0.8) * u * (1 - t);
+      bDots.forEach(function (d) {
+        var dx = d._x - Px, dy = d._y - Py;
+        var x = Px + cosA * dx - sinA * dy + offX;
+        var y = Py + sinA * dx + cosA * dy + offY;
+        d.setAttribute('cx', x.toFixed(2));
+        d.setAttribute('cy', y.toFixed(2));
       });
-      if (best < 0) return;
-      dragIdx = best;
-      try { svg.setPointerCapture(e.pointerId); } catch (err) { }
-      draw();
-    });
-    svg.addEventListener('pointermove', function (e) {
-      if (dragIdx < 0) return;
-      var q = toLocal(e);
-      if (!q) return;
-      var v = V[dragIdx];
-      var ox = v.x, oy = v.y;
-      v.x = clamp(q.x, 56, 364);
-      v.y = clamp(q.y, 46, 268);
-      var area = Math.abs(V[0].x * (V[1].y - V[2].y) + V[1].x * (V[2].y - V[0].y) + V[2].x * (V[0].y - V[1].y)) / 2;
-      if (area < 2600) { v.x = ox; v.y = oy; return; }
-      draw();
-    });
-    function endDrag() {
-      if (dragIdx < 0) return;
-      dragIdx = -1;
-      draw();
-    }
-    svg.addEventListener('pointerup', endDrag);
-    svg.addEventListener('pointercancel', endDrag);
+      gB.classList.toggle('float-bob', t < 0.02 && !GAME.isReduced());
+      var o = clamp((t - 0.55) / 0.45, 0, 1);
+      rectOutline.setAttribute('opacity', o.toFixed(3));
+      rectLabel.setAttribute('opacity', o.toFixed(3));
+      centerLabel.setAttribute('opacity', clamp((t - 0.9) / 0.1, 0, 1).toFixed(3));
+      aCount.setAttribute('opacity', clamp(1 - t * 1.5, 0, 1).toFixed(3));
 
+      var total = n * (n + 1) / 2;
+      if (t < 0.02) note.textContent = '深色、浅色两份阶梯一模一样，各有 ' + total + ' 个。点「旋转拼合」，看看浅色那份能补到哪里。';
+      else if (t > 0.98) note.textContent = '拼好后每行都是 ' + (n + 1) + ' 个、共 ' + n + ' 行，总数 ' + (n * (n + 1)) + '。两份一样多，所以一份就是 ' + (n * (n + 1)) + ' ÷ 2 = ' + total + '。';
+      else note.textContent = '浅色那份翻个身，长的那行补短的那行——阶梯的缺口正好互补。';
+      if (t >= 0.999 && !ex3Done) {
+        ex3Done = true;
+        levelClear(root, EXHIBITS[2], 3, '1 + 2 + ⋯ + n = n(n+1)/2', { best: n });
+      }
+    }
+
+    function readout() {
+      var total = n * (n + 1) / 2;
+      $('.readout', root).innerHTML =
+        '<p class="readout-title">长的补短的，每行一样多</p>' +
+        '<p class="formula">1 + 2 + ⋯ + n = <span class="frac"><span class="num">n(n+1)</span><span class="den">2</span></span></p>' +
+        '<p class="readout-value">1 + 2 + ⋯ + ' + n + ' = ' + total + '</p>' +
+        '<p class="readout-sub">两份各 ' + total + ' 个，合成 ' + n + ' 行 × ' + (n + 1) + ' 列 = ' + (n * (n + 1)) + ' 个，所以一份是 ' + (n * (n + 1)) + ' ÷ 2 = ' + total + '。</p>';
+    }
+
+    var sn = $('#ex3-n', root), on = $('#ex3-n-v', root);
     var st = $('#ex3-t', root), ot = $('#ex3-t-v', root);
+    sn.addEventListener('input', function () {
+      n = Number(sn.value);
+      on.textContent = n;
+      if (cancel) { cancel(); cancel = null; }
+      t = 0; st.value = 0; ot.textContent = '0%';
+      build();
+    });
     st.addEventListener('input', function () {
       if (cancel) { cancel(); cancel = null; }
-      p = Number(st.value) / 100;
-      ot.textContent = Math.round(p * 100) + '%';
+      t = Number(st.value) / 100;
+      ot.textContent = Math.round(t * 100) + '%';
       draw();
     });
     $('#ex3-play', root).addEventListener('click', function () {
       if (cancel) cancel();
-      p = 0; st.value = 0; ot.textContent = '0%'; draw();
-      cancel = tween(1300, function (v) {
-        p = v;
+      t = 0; st.value = 0; ot.textContent = '0%';
+      draw();
+      cancel = tween(1500, function (v) {
+        t = v;
         st.value = Math.round(v * 100);
         ot.textContent = Math.round(v * 100) + '%';
         draw();
@@ -1371,7 +1862,7 @@
     });
     $('#ex3-reset', root).addEventListener('click', function () {
       if (cancel) { cancel(); cancel = null; }
-      p = 0; st.value = 0; ot.textContent = '0%';
+      t = 0; st.value = 0; ot.textContent = '0%';
       draw();
     });
 
@@ -1390,6 +1881,10 @@
 
     var TOTAL = 8, X0 = 60, X1 = 380, BASE = 240, CX = 220, R = 160;
     var a = 2.5;
+    var ex4Done = false, snapCount = 0;
+    var goalRing = E('circle', { cx: CX, cy: BASE, r: 12, fill: 'none', stroke: '#c9772f', 'stroke-width': 1.2, 'stroke-dasharray': '4 4', opacity: 0.8, class: 'dash-flow', 'pointer-events': 'none' }, svg);
+    var goalLabel = E('text', { x: CX, y: BASE + 40, 'text-anchor': 'middle', class: 'svg-tiny', fill: '#c9772f', 'pointer-events': 'none' }, svg);
+    goalLabel.textContent = '目标：把分点送到这里';
 
     E('path', {
       d: 'M' + X0 + ' ' + BASE + ' A' + R + ' ' + R + ' 0 0 1 ' + X1 + ' ' + BASE + ' Z',
@@ -1408,7 +1903,8 @@
       stroke: 'var(--accent)', 'stroke-width': 1.6, 'stroke-dasharray': '6 5', class: 'dash-flow'
     }, svg);
     var gmLine = E('line', { y1: BASE, y2: BASE, stroke: '#c9772f', 'stroke-width': 4, class: 'gm-line' }, svg);
-    var pDot = E('circle', { cy: BASE, r: 6, fill: '#fffdf8', stroke: '#c9772f', 'stroke-width': 3, cursor: 'ew-resize' }, svg);
+    var pHalo = E('circle', { cy: BASE, r: 12, fill: 'none', stroke: '#c9772f', 'stroke-width': 1.4, class: 'pulse-ring', 'pointer-events': 'none' }, svg);
+    var pDot = E('circle', { cy: BASE, r: 6.5, fill: '#fffdf8', stroke: '#c9772f', 'stroke-width': 3, cursor: 'ew-resize' }, svg);
     var qDot = E('circle', { r: 4, fill: '#c9772f' }, svg);
     E('circle', { cx: CX, cy: BASE, r: 2.5, fill: INK }, svg);
 
@@ -1436,6 +1932,7 @@
       gmLine.setAttribute('x2', px);
       gmLine.setAttribute('y1', BASE);
       gmLine.setAttribute('y2', qy);
+      pHalo.setAttribute('cx', px);
       pDot.setAttribute('cx', px);
       qDot.setAttribute('cx', px);
       qDot.setAttribute('cy', qy);
@@ -1452,6 +1949,18 @@
       var isEq = Math.abs(a - b) < 0.11;
       stage.classList.toggle('eq', isEq);
       eqText.setAttribute('opacity', isEq ? 1 : 0);
+      goalRing.setAttribute('opacity', isEq ? 0 : 0.8);
+      goalLabel.setAttribute('opacity', isEq ? 0 : 1);
+      if (isEq && !ex4Done) {
+        ex4Done = true;
+        var stars4 = snapCount <= 1 ? 3 : (snapCount <= 3 ? 2 : 1);
+        setTimeout(function () {
+          if (!svg.isConnected) return;
+          levelClear(root, EXHIBITS[3], stars4, '(a+b)/2 = √(ab)（a = b）', {
+            note: '分点到达圆心，两条线段重合——等号成立。往两边拖拖看，它立刻又短了。'
+          });
+        }, 220);
+      }
 
       var am = (a + b) / 2;
       var gm = Math.sqrt(a * b);
@@ -1478,6 +1987,16 @@
       if (sl) { sl.value = a; $('#ex4-a-v', root).textContent = num(a, 1); }
       draw();
     }
+    /* 磁吸：靠近圆心时咔哒归位 */
+    function magnet(v) {
+      if (Math.abs(v - TOTAL / 2) < 0.25 && Math.abs(a - TOTAL / 2) >= 0.05) {
+        snapCount++;
+        GAME.sfx('snap');
+        GAME.burstSvg(svg, CX, BASE - R, '#c9772f', 10, 2);
+        return TOTAL / 2;
+      }
+      return v;
+    }
 
     function localX(evt) {
       var pt = svg.createSVGPoint();
@@ -1494,13 +2013,13 @@
       dragging = true;
       try { svg.setPointerCapture(e.pointerId); } catch (err) {}
       var x = localX(e);
-      if (x !== null) setA((x - X0) / (X1 - X0) * TOTAL);
+      if (x !== null) setA(magnet((x - X0) / (X1 - X0) * TOTAL));
       e.preventDefault();
     });
     svg.addEventListener('pointermove', function (e) {
       if (!dragging) return;
       var x = localX(e);
-      if (x !== null) setA((x - X0) / (X1 - X0) * TOTAL);
+      if (x !== null) setA(magnet((x - X0) / (X1 - X0) * TOTAL));
       e.preventDefault();
     });
     function endDrag() { dragging = false; }
@@ -1523,14 +2042,15 @@
      ========================================================= */
   function initCubeSum(root) {
     var stage = $('.stage', root);
-    var n = 5, p = 5, cancel = null;
+    var n = 5, p = 1, cancel = null;
+    var ex5Done = false, interacted = false;
     var g = null, parts = [];
 
     function T(k) { return k * (k + 1) / 2; }
 
     function build() {
       while (stage.firstChild) stage.removeChild(stage.firstChild);
-      p = n;
+      p = interacted ? n : 1;
       var svg = SVG(stage, '0 0 400 400', '立方和等于三角形数平方的剖分示意图');
       g = E('g', {}, svg);
       parts = [];
@@ -1594,6 +2114,10 @@
         var op = clamp(p - (part.k - 1), 0, 1);
         part.el.setAttribute('opacity', op.toFixed(3));
       });
+      if (interacted && p >= n - 1e-6 && n >= 3 && !ex5Done) {
+        ex5Done = true;
+        levelClear(root, EXHIBITS[4], 3, '1³ + 2³ + ⋯ + n³ = (1 + 2 + ⋯ + n)²', { best: n });
+      }
     }
 
     function readout() {
@@ -1609,12 +2133,14 @@
 
     var sn = $('#ex5-n', root), on = $('#ex5-n-v', root);
     sn.addEventListener('input', function () {
+      interacted = true;
       n = Number(sn.value);
       on.textContent = n;
       if (cancel) { cancel(); cancel = null; }
       build();
     });
     $('#ex5-play', root).addEventListener('click', function () {
+      interacted = true;
       if (cancel) cancel();
       p = 0; paint();
       cancel = tween(Math.max(1000, n * 280), function (v) {
@@ -1630,7 +2156,81 @@
     var note = $('.stage-note', root);
     note.textContent = '把鼠标放到某一圈上，看它为什么正好是 k³。';
     build();
+    if (!GAME.isReduced()) {
+      p = 0; paint();
+      cancel = tween(1700, function (v) {
+        if (interacted) return;
+        p = 1 + v * (n - 1);
+        paint();
+      }, function () { cancel = null; });
+    }
     return function () { if (cancel) cancel(); };
+  }
+
+  /* =========================================================
+     关卡完成演出：镜头拉远 → 光效 → 公式淡入 → 星级结算
+     ========================================================= */
+  function starSvg(lit) {
+    return '<svg viewBox="0 0 24 24" class="' + (lit ? 'lit' : '') + '" aria-hidden="true"><path d="M12 2.5l2.95 6 6.6.95-4.78 4.65 1.13 6.55L12 17.55l-5.9 3.1 1.13-6.55L2.45 9.45l6.6-.95z" fill="var(--accent)" stroke="var(--accent)" stroke-width="1" stroke-linejoin="round"/></svg>';
+  }
+  function levelClear(root, ex, stars, formula, opts) {
+    opts = opts || {};
+    var stage = $('.stage', root);
+    var svg = stage && stage.querySelector('svg');
+    var accent = ex.accent;
+    GAME.sfx('win');
+    if (svg && svg._camApi && !GAME.isReduced()) {
+      svg._camApi.stopAuto();
+      svg._camApi.animateTo({ k: 0.9, x: 0, y: 0 }, 620);
+      setTimeout(function () {
+        if (svg.isConnected && svg._camApi) svg._camApi.animateTo({ k: 1, x: 0, y: 0 }, 750);
+      }, 1500);
+    }
+    GAME.flash(stage, accent);
+    GAME.shake(stage, 3);
+    if (svg) {
+      var box = svg.viewBox.baseVal;
+      GAME.burstSvg(svg, box.x + box.width / 2, box.y + box.height * 0.42, accent, 26, 3.2);
+      setTimeout(function () {
+        if (svg.isConnected) GAME.burstSvg(svg, box.x + box.width / 2, box.y + box.height * 0.42, '#c9772f', 14, 2.2);
+      }, 260);
+    }
+    var first = GAME.complete(ex.id, stars, opts.best);
+    var b = document.createElement('div');
+    b.className = 'clear-banner';
+    b.style.setProperty('--accent', accent);
+    var starsHtml = '';
+    for (var i = 0; i < 3; i++) {
+      starsHtml += starSvg(i < stars).replace('<svg ', '<svg style="animation-delay:' + (0.4 + i * 0.22) + 's" ');
+    }
+    b.innerHTML = '<p class="clear-kicker">证明成立</p><p class="clear-formula"></p><div class="clear-stars">' + starsHtml + '</div>';
+    b.querySelector('.clear-formula').textContent = formula;
+    if (stage) {
+      var old = stage.querySelector('.clear-banner');
+      if (old) old.parentNode.removeChild(old);
+      stage.appendChild(b);
+    }
+    for (var j = 0; j < stars; j++) {
+      (function (idx) { setTimeout(function () { GAME.sfx('star', idx); }, 450 + idx * 220); })(j);
+    }
+    setTimeout(function () {
+      b.classList.add('out');
+      setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 460);
+    }, 2700);
+    if (opts.note) {
+      var note = $('.stage-note', root);
+      if (note) note.textContent = opts.note;
+    }
+    var navNext = root && root.querySelector('.nav-next');
+    if (navNext && navNext.dataset.nextHref && GAME.unlocked(ex.id < EXHIBITS.length ? ex.id + 1 : 1)) {
+      navNext.classList.remove('locked');
+      navNext.setAttribute('href', navNext.dataset.nextHref);
+      navNext.removeAttribute('aria-disabled');
+      navNext.textContent = navNext.dataset.openLabel || navNext.textContent;
+    }
+    if (first) GAME.achievement('first-clear', '第一块拼图', '亲手让第一个证明成立');
+    if (GAME.totalStars() >= 18) GAME.achievement('all-stars', '满天星', '六件展品全部三星通关');
+    return first;
   }
 
   /* =========================================================
@@ -1645,12 +2245,13 @@
       lead: '四个全等直角三角形在大正方形里换一种摆法，中央空白从 c² 变成 a² 与 b² —— 空白总面积没变，定理自己站了出来。',
       shortDesc: '拖动三角形换一种摆法，看空白面积如何换个形状。',
       accent: '#b3562f',
-      note: '提示：拖动「重排进度」或点击播放；两个滑杆改变 a、b 的比例，图形与数值实时联动。',
+      note: '提示：先把四个三角形拖进虚线槽位解锁重排；两个滑杆改变 a、b 的比例，图形与数值实时联动。',
       controls:
         '<div class="control-row"><label for="ex1-a">直角边 a</label><input id="ex1-a" type="range" min="1" max="8" step="0.5" value="3"><output id="ex1-a-v">3</output></div>' +
         '<div class="control-row"><label for="ex1-b">直角边 b</label><input id="ex1-b" type="range" min="1" max="8" step="0.5" value="4"><output id="ex1-b-v">4</output></div>' +
         '<div class="control-row"><label for="ex1-t">重排进度</label><input id="ex1-t" type="range" min="0" max="100" step="1" value="0"><output id="ex1-t-v">0%</output></div>' +
-        '<div class="btn-row"><button type="button" class="btn" id="ex1-play">播放重排</button><button type="button" class="btn ghost" id="ex1-reset">重置</button></div>',
+        '<div class="btn-row"><button type="button" class="btn" id="ex1-play">播放重排</button><button type="button" class="btn ghost" id="ex1-auto">自动归位</button><button type="button" class="btn ghost" id="ex1-reset">重置</button></div>' +
+        '<p class="control-hint">解谜：先把四个三角形拖进虚线槽位，重排才会解锁；「自动归位」可跳过拖拽。</p>',
       proof:
         '<p><strong>弦图（赵爽）证法：</strong>大正方形边长为 a + b，面积 (a + b)²。其中放置四个全等的直角三角形，每个面积 ab/2，中央空白是边长为 c 的正方形。</p>' +
         '<p>于是 (a + b)² = 4 · (ab/2) + c²，即 a² + 2ab + b² = 2ab + c²，两边同时减去 2ab 得 a² + b² = c²。</p>' +
@@ -1661,43 +2262,42 @@
     },
     {
       id: 2,
-      title: '圆面积 · 扇形重排',
+      title: '奇数和 · L 形生长',
       tag: '核心展品',
-      brief: 'S = πr²',
-      lead: '把圆切成许多细扇形，让它们一个朝上一个朝下地错开排列，圆就摊成一块矩形：高是半径 r，底边约等于半个圆周 πr。',
-      shortDesc: '把圆切成扇形，摊平后就成矩形。',
+      brief: '1 + 3 + 5 + ⋯ + (2n − 1) = n²',
+      lead: '先摆 1 个方块，再用 3 个、5 个、7 个……依次贴成 L 形外壳包住它。每包一层，正方形就长大一格。',
+      shortDesc: '看 L 形外壳一层层把正方形撑大。',
       accent: '#c08a2e',
-      note: '拖动「展开进度」，或点「展开成矩形」：扇形会一边转动一边落到位置上。把扇形数调大，边缘会更平直。',
+      note: '滑动 n，或点击「逐层生长」：第 k 层的方块数正是第 k 个奇数。',
       controls:
-        '<div class="control-row"><label for="ex2-n">扇形数</label><input id="ex2-n" type="range" min="8" max="64" step="4" value="32"><output id="ex2-n-v">32</output></div>' +
-        '<div class="control-row"><label for="ex2-t">展开进度</label><input id="ex2-t" type="range" min="0" max="100" step="1" value="0"><output id="ex2-t-v">0%</output></div>' +
-        '<div class="btn-row"><button type="button" class="btn" id="ex2-play">展开成矩形</button><button type="button" class="btn ghost" id="ex2-reset">回到圆</button></div>',
+        '<div class="control-row"><label for="ex2-n">层数 n</label><input id="ex2-n" type="range" min="1" max="12" step="1" value="7"><output id="ex2-n-v">7</output></div>' +
+        '<div class="btn-row"><button type="button" class="btn" id="ex2-play">逐层生长</button><button type="button" class="btn ghost" id="ex2-reset">清空</button><button type="button" class="btn small ghost" id="ex2-minus">−1 层</button><button type="button" class="btn small ghost" id="ex2-plus">+1 层</button></div>',
       proof:
-        '<p><strong>重排论证：</strong>把圆等分成 2m 块扇形，交错着排成一排：m 块弧朝上、m 块弧朝下，彼此恰好咬合。每块扇形的弧长为 2πr / 2m = πr / m，m 块弧拼成一条底边，长约 m × πr / m = πr；每块的高都是半径 r。</p>' +
-        '<p>拼出的图形面积不变，形状却越来越接近底 πr、高 r 的矩形。扇形越细，弧形边越接近直线，于是 S = πr · r = πr²。</p>' +
-        '<p class="ref">出处：圆面积的无字证明（经典图示）。</p>',
-      thumb: thumbCircle,
-      init: initCircle
+        '<p><strong>归纳论证：</strong>n = 1 时只有 1 块，1 = 1²，成立。假设已有 n² 块，下一层是包住它的 L 形外壳，由 (n + 1)² − n² = 2n + 1 块组成，恰好是下一个奇数，总数变为 (n + 1)²。</p>' +
+        '<p>所以对任意正整数 n，前 n 个奇数之和恰为 n²。图中每一层的方块数就是该层的奇数。</p>' +
+        '<p class="ref">出处：无字证明经典图示 [1][4]。</p>',
+      thumb: thumbOdd,
+      init: initOdd
     },
     {
       id: 3,
-      title: '三角形内角和 · 三个角拼平',
+      title: '前 n 个自然数和 · 双三角拼矩形',
       tag: '核心展品',
-      brief: '∠A + ∠B + ∠C = 180°',
-      lead: '拖动三角形任意一个顶点，三个角都在变。可把它们搬到同一条直线上时，总是恰好铺满半个平面 —— 不多不少 180°。',
-      shortDesc: '拖一拖顶点，三个角总能拼成直线。',
-      accent: '#3a6ea5',
-      note: '直接拖动三角形的三个顶点；点「拼成直线」把三个角搬下来，看它们怎样正好铺满。',
+      brief: '1 + 2 + ⋯ + n = n(n+1)/2',
+      lead: '两份相同的阶梯形点阵，把其中一份旋转 180° 翻进另一份，恰好拼成一个 n 行、(n+1) 列的矩形 —— 总和就是矩形点数的一半。',
+      shortDesc: '把第二份阶梯翻转落入，恰好补成矩形。',
+      accent: '#4a5f9e',
+      note: '点击「旋转拼合」，或用进度滑杆慢慢看第二份阶梯翻转、下落、补进缺口。',
       controls:
-        '<div class="control-row"><label for="ex3-t">拼合进度</label><input id="ex3-t" type="range" min="0" max="100" step="1" value="100"><output id="ex3-t-v">100%</output></div>' +
-        '<div class="btn-row"><button type="button" class="btn" id="ex3-play">拼成直线</button><button type="button" class="btn ghost" id="ex3-reset">回到三角形</button></div>' +
-        '<p class="control-hint">三个顶点都能直接拖动，角的大小会随之改变。</p>',
+        '<div class="control-row"><label for="ex3-n">n</label><input id="ex3-n" type="range" min="1" max="10" step="1" value="5"><output id="ex3-n-v">5</output></div>' +
+        '<div class="control-row"><label for="ex3-t">拼合进度</label><input id="ex3-t" type="range" min="0" max="100" step="1" value="0"><output id="ex3-t-v">0%</output></div>' +
+        '<div class="btn-row"><button type="button" class="btn" id="ex3-play">旋转拼合</button><button type="button" class="btn ghost" id="ex3-reset">重置</button></div>',
       proof:
-        '<p><strong>平行线论证：</strong>过顶点 C 作 AB 的平行线。由内错角相等，∠A 与 ∠B 分别等于该平行线与 CA、CB 延长线所成的角。这三个角正好是直线上的三个邻角，合起来是一个平角，即 180°。</p>' +
-        '<p>图中的做法更直接：把三个角剪下来平移到同一点，它们拼出的扇形正好铺满一条直线 —— 这就是「内角和 = 180°」的无字版本。</p>' +
-        '<p class="ref">出处：三角形内角和的无字证明（经典图示）。</p>',
-      thumb: thumbTriSum,
-      init: initTriSum
+        '<p><strong>拼合论证：</strong>设 S = 1 + 2 + ⋯ + n。两份阶梯形点阵点数相同，拼成 n 行、(n + 1) 列的矩形后，每行点数相同，矩形共 n(n + 1) 个点，故 S = n(n + 1)/2。</p>' +
+        '<p>换个写法：2S = (1 + n) + (2 + (n − 1)) + ⋯ + (n + 1) = n(n + 1)，这正是「倒序相加」。</p>' +
+        '<p class="ref">出处：前 n 个自然数求和的无字证明 [9][10]。</p>',
+      thumb: thumbSum,
+      init: initSum
     },
     {
       id: 4,
@@ -1707,7 +2307,7 @@
       lead: '直径 a + b 的半圆里，半径是算术平均；过分点的垂线段是几何平均。拖一拖分点，看垂线段怎样一路追赶半径，直到 a = b 时重合。',
       shortDesc: '拖动分点，让垂线段与半径赛跑。',
       accent: '#2f7f74',
-      note: '直接在图上的直径拖动分点，或使用左侧滑杆；a + b 固定为 8。',
+      note: '目标：把分点送到圆心，让等号成立。直接在直径上拖动，或用滑杆微调；a + b 固定为 8。',
       controls:
         '<div class="control-row"><label for="ex4-a">分点 a</label><input id="ex4-a" type="range" min="0.2" max="7.8" step="0.1" value="2.5"><output id="ex4-a-v">2.5</output></div>' +
         '<p class="control-hint">a + b = 8 保持不变。拖动虚线下面的橙色分点，也能改变 a、b。</p>' +
@@ -1777,38 +2377,30 @@
       '</svg>';
   }
 
-  function thumbCircle() {
-    var out = '', cx = 60, cy = 40, R = 31, n = 8;
-    for (var i = 0; i < n; i++) {
-      var a0 = (i / n) * Math.PI * 2, a1 = ((i + 1) / n) * Math.PI * 2;
-      out += '<path d="M' + cx + ' ' + cy +
-        ' L' + (cx + R * Math.cos(a0)).toFixed(2) + ' ' + (cy + R * Math.sin(a0)).toFixed(2) +
-        ' A' + R + ' ' + R + ' 0 0 1 ' + (cx + R * Math.cos(a1)).toFixed(2) + ' ' + (cy + R * Math.sin(a1)).toFixed(2) +
-        ' Z" fill="' + (i % 2 ? '#dcae54' : '#b8791f') + '" stroke="#fffdf8" stroke-width=".8"/>';
-    }
-    for (var k = 0; k < 9; k++) {
-      var top = k % 2 ? 6 : 0;
-      out += '<path d="M' + (27 + k * 7.4).toFixed(2) + ' ' + (92 + top) + ' h6.6 v' + (22 - top) + ' h-6.6 z" fill="' +
-        (k % 2 ? '#dcae54' : '#b8791f') + '" stroke="#fffdf8" stroke-width=".8"/>';
+  function thumbOdd() {
+    var u = 21, ox = 18, oy = 18, out = '';
+    for (var r = 0; r < 4; r++) {
+      for (var c = 0; c < 4; c++) {
+        var k = Math.max(r, c);
+        out += '<rect x="' + (ox + c * u) + '" y="' + (oy + r * u) + '" width="' + (u - 2) + '" height="' + (u - 2) +
+          '" fill="' + ODD_COLORS[k] + '" stroke="#fffdf8" stroke-width="1"/>';
+      }
     }
     return '<svg viewBox="0 0 120 120" aria-hidden="true">' + out + '</svg>';
   }
 
-  function thumbTriSum() {
-    var r = 26, apexX = 60, apexY = 100, out = '';
-    out += '<polygon points="26,64 100,64 56,20" fill="none" stroke="' + INK + '" stroke-width="1.5" stroke-linejoin="round"/>';
-    var cols = ['#c9772f', '#2f7f74', '#7d5896'];
-    var degs = [58, 62, 60];
-    var start = 180;
-    for (var i = 0; i < 3; i++) {
-      var t0 = start * Math.PI / 180, t1 = (start + degs[i]) * Math.PI / 180;
-      out += '<path d="M' + apexX + ' ' + apexY +
-        ' L' + (apexX + r * Math.cos(t0)).toFixed(2) + ' ' + (apexY + r * Math.sin(t0)).toFixed(2) +
-        ' A' + r + ' ' + r + ' 0 0 1 ' + (apexX + r * Math.cos(t1)).toFixed(2) + ' ' + (apexY + r * Math.sin(t1)).toFixed(2) +
-        ' Z" fill="' + cols[i] + '" fill-opacity=".85" stroke="#fffdf8" stroke-width=".8"/>';
-      start += degs[i];
+  function thumbSum() {
+    var n = 4, u = 18, ox = 14, oy = 22, out = '';
+    out += '<rect x="' + ox + '" y="' + oy + '" width="' + ((n + 1) * u) + '" height="' + (n * u) +
+      '" fill="none" stroke="' + INK + '" stroke-width="1" stroke-dasharray="4 3" opacity=".55"/>';
+    for (var r = 0; r < n; r++) {
+      for (var c = 0; c <= r; c++) {
+        out += '<circle cx="' + (ox + (c + 0.5) * u) + '" cy="' + (oy + (r + 0.5) * u) + '" r="6" fill="#4a5f9e"/>';
+      }
+      for (var c2 = r + 1; c2 <= n; c2++) {
+        out += '<circle cx="' + (ox + (c2 + 0.5) * u) + '" cy="' + (oy + (r + 0.5) * u) + '" r="6" fill="#9aa6c9"/>';
+      }
     }
-    out += '<line x1="14" y1="' + apexY + '" x2="106" y2="' + apexY + '" stroke="' + INK + '" stroke-width="1.3"/>';
     return '<svg viewBox="0 0 120 120" aria-hidden="true">' + out + '</svg>';
   }
 
@@ -1842,35 +2434,136 @@
   var activeCleanup = null;
 
   function renderHome() {
-    var cards = EXHIBITS.map(function (ex, i) {
-      return '<a class="card" href="#/p/' + ex.id + '" style="--accent:' + ex.accent + ';--i:' + i + '">' +
-        '<div class="card-thumb">' + ex.thumb() + '</div>' +
-        '<div class="card-body">' +
-        '<div class="card-meta"><span>展品 ' + String(ex.id).padStart(2, '0') + '</span><span class="tag">' + ex.tag + '</span></div>' +
+    var doneCount = 0;
+    var nodes = EXHIBITS.map(function (ex, i) {
+      var lv = GAME.level(ex.id);
+      var open = GAME.unlocked(ex.id);
+      if (lv.done) doneCount++;
+      var stars = '';
+      for (var s = 0; s < 3; s++) stars += starSvg(s < lv.stars);
+      var stateTxt = !open ? '未解锁' : (lv.done ? (lv.stars >= 3 ? '三星通关' : '已通关 · 可重玩冲星') : '待挑战');
+      var lockHtml = open ? '' :
+        '<div class="level-lock">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>' +
+        '<span>通关第 ' + (ex.id - 1) + ' 关后解锁</span></div>';
+      var tag = open ? 'a' : 'div';
+      var href = open ? ' href="#/p/' + ex.id + '"' : ' aria-disabled="true"';
+      return '<' + tag + ' class="level-node' + (lv.done ? ' done' : '') + (open ? '' : ' locked') + '" data-id="' + ex.id + '"' + href +
+        ' style="--accent:' + ex.accent + ';--i:' + i + '">' +
+        '<span class="level-num">' + String(ex.id).padStart(2, '0') + '</span>' +
+        '<div class="level-thumb">' + ex.thumb() + '</div>' +
+        '<div class="level-body">' +
         '<h3>' + ex.title + '</h3>' +
-        '<p class="card-prop">' + ex.brief + '</p>' +
-        '<p class="card-desc">' + ex.shortDesc + '</p>' +
-        '<span class="card-more">进入展品</span>' +
-        '</div>' +
-        '</a>';
+        '<p class="level-prop">' + ex.brief + '</p>' +
+        '<div class="level-foot"><span class="level-stars">' + stars + '</span><span class="level-state">' + stateTxt + '</span></div>' +
+        '</div>' + lockHtml +
+        '</' + tag + '>';
     }).join('');
+
+    var emptyTip = doneCount === 0
+      ? '<p class="map-empty">旅程尚未开始。<b>第 1 关「勾股定理」</b>已经敞开：把四个三角形拖进虚线槽位，让空白面积自己换个形状——证明成立的那一刻，下一关会为你解锁。</p>'
+      : '';
+
+    var achItems = GAME.achCatalog.map(function (a) {
+      var got = GAME.achGot(a.key);
+      return '<div class="ach-item' + (got ? ' got' : '') + '">' +
+        '<span class="ach-medal"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">' +
+        (got
+          ? '<path d="M12 2.5l2.95 6 6.6.95-4.78 4.65 1.13 6.55L12 17.55l-5.9 3.1 1.13-6.55L2.45 9.45l6.6-.95z"/>'
+          : '<circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5L7 21l5-2.6L17 21l-1.5-7.5"/>') +
+        '</svg></span>' +
+        '<div><h4>' + a.title + '</h4><p>' + a.sub + '</p></div></div>';
+    }).join('');
+    var achEmpty = GAME.achCount() === 0
+      ? '<p class="ach-empty">还没有成就。通关任意展品、或在小游戏里拿一次满分，第一枚徽章就会挂上这面墙。</p>'
+      : '';
 
     $('#view-home').innerHTML =
       '<section class="hero"><div class="wrap hero-grid">' +
       '<div>' +
       '<p class="kicker">AI 作品墙 · 数学教育向交互作品</p>' +
       '<h1>看得见的<em>证明</em><br>无字证明交互画廊</h1>' +
-      '<p class="lead">不用一行推导，拖一拖、转一转，勾股定理和均值不等式自己「长」出来给你看。六件经典无字证明，每一件都能动手。</p>' +
-      '<div class="chips"><span class="chip">单 HTML 文件</span><span class="chip">零依赖 · 断网可用</span><span class="chip">桌面 / 手机均可操作</span><span class="chip">每件附严格证明</span></div>' +
-      '<div class="hero-actions"><button type="button" class="btn js-gallery">开始参观</button><button type="button" class="btn ghost js-about">关于无字证明</button></div>' +
+      '<p class="lead">不用一行推导，拖一拖、转一转，勾股定理和均值不等式自己「长」出来给你看。六关经典无字证明，每一关都要你亲手让等式成立。</p>' +
+      '<div class="chips"><span class="chip">单 HTML 文件</span><span class="chip">零依赖 · 断网可用</span><span class="chip">桌面 / 手机均可操作</span><span class="chip">每关附严格证明</span></div>' +
+      '<div class="hero-actions"><button type="button" class="btn js-gallery">开始旅程</button><button type="button" class="btn ghost js-about">关于无字证明</button></div>' +
       '</div>' +
       '<figure class="hero-figure">' + thumbMean() + '<figcaption>半径永远不短于垂线段 —— 均值不等式</figcaption></figure>' +
       '</div></section>' +
       '<section class="gallery wrap" id="gallery">' +
-      '<div class="gallery-head"><h2>六个展品</h2><p>点击卡片进入 · 每件含动画、手动操作与严格证明</p></div>' +
-      '<div class="cards">' + cards + '</div>' +
+      '<div class="gallery-head"><h2>关卡地图</h2><div class="gallery-tools"><p>通关解锁下一关 · 三星取决于操作精度 · 进度自动保存</p>' +
+      '<button type="button" class="btn tiny ghost' + (GAME.save.free ? ' active' : '') + '" id="free-toggle">' + (GAME.save.free ? '自由参观：开' : '全部解锁') + '</button></div></div>' +
+      emptyTip +
+      '<div class="level-map">' +
+      '<svg class="map-path" aria-hidden="true"><path d=""/></svg>' +
+      '<div class="level-grid">' + nodes + '</div>' +
+      '</div>' +
+      '<section class="ach-panel">' +
+      '<div class="ach-head"><h3>成就墙</h3><div class="gallery-tools"><p>' + GAME.achCount() + ' / ' + GAME.achCatalog.length + ' 已点亮</p>' +
+      '<button type="button" class="btn tiny ghost" id="reset-progress">重置进度</button></div></div>' +
+      achEmpty +
+      '<div class="ach-grid">' + achItems + '</div>' +
+      '</section>' +
       '</section>';
+    var ft = document.getElementById('free-toggle');
+    if (ft) ft.addEventListener('click', function () {
+      GAME.setFree(!GAME.save.free);
+      renderHome();
+      GAME.toast(GAME.save.free ? '已开启自由参观' : '已恢复关卡解锁模式', GAME.save.free ? '六件展品全部开放' : '按顺序通关逐个解锁');
+    });
+    var rp = document.getElementById('reset-progress');
+    if (rp) rp.addEventListener('click', function () {
+      if (!confirm('确定要清空所有星级与成就记录吗？')) return;
+      GAME.resetAll();
+      renderHome();
+      GAME.toast('进度已重置', '从第 1 关重新开始');
+    });
+    var heroSvg = $('.hero-figure svg');
+    if (heroSvg && !GAME.isReduced() && GAME.quality() !== 'low') {
+      var hLine = heroSvg.querySelector('line[stroke="#c9772f"]');
+      var hDot = heroSvg.querySelector('circle[fill="#c9772f"]');
+      var hTop = heroSvg.querySelector('circle[fill="#2f7f74"]');
+      var hT = 0;
+      (function heroTick() {
+        if (!heroSvg.isConnected || $('#view-home').hidden) return;
+        hT += 0.018;
+        var px = 60 + 34 * Math.sin(hT);
+        var h = Math.sqrt(Math.max(0, 48 * 48 - (px - 60) * (px - 60)));
+        if (hLine) { hLine.setAttribute('x1', px.toFixed(2)); hLine.setAttribute('x2', px.toFixed(2)); hLine.setAttribute('y2', (88 - h).toFixed(2)); }
+        if (hDot) { hDot.setAttribute('cx', px.toFixed(2)); }
+        if (hTop) { hTop.setAttribute('opacity', Math.abs(px - 60) < 2 ? '1' : '0.6'); }
+        requestAnimationFrame(heroTick);
+      })();
+    }
+    drawMapPath();
+    requestAnimationFrame(drawMapPath);
+    setTimeout(drawMapPath, 600);
   }
+
+  /* 关卡地图的蛇形虚线路径：按节点实际位置连接 */
+  function drawMapPath() {
+    var map = $('.level-map');
+    if (!map) return;
+    var path = $('.map-path path', map);
+    var nodes = map.querySelectorAll('.level-node');
+    if (!path || nodes.length < 2) return;
+    var mr = map.getBoundingClientRect();
+    if (mr.width < 10) return;
+    var pts = [];
+    for (var i = 0; i < nodes.length; i++) {
+      var r = nodes[i].getBoundingClientRect();
+      pts.push({ x: r.left - mr.left + r.width / 2, y: r.top - mr.top + r.height / 2 });
+    }
+    var d = 'M' + pts[0].x.toFixed(1) + ' ' + pts[0].y.toFixed(1);
+    for (var j = 1; j < pts.length; j++) {
+      var a = pts[j - 1], b = pts[j];
+      var mx = (a.x + b.x) / 2;
+      d += ' C' + mx.toFixed(1) + ' ' + a.y.toFixed(1) + ',' + mx.toFixed(1) + ' ' + b.y.toFixed(1) + ',' + b.x.toFixed(1) + ' ' + b.y.toFixed(1);
+    }
+    path.setAttribute('d', d);
+  }
+  window.addEventListener('resize', function () {
+    if (!$('#view-home').hidden) drawMapPath();
+  });
 
   /* =========================================================
      展品 7：几何级数 · 无限细分
@@ -1883,6 +2576,7 @@
     var gText = E('g', {}, svg);
     var state = { n: 3, mode: 'quarter' };
     var cancel = null, hoverLayer = 0;
+    var geoDone = { quarter: false, half: false };
     var COLORS = ['#7fa08a', '#c08a2e', '#7f96b3'];
     var BASE = { x: 70, y: 44, s: 300 };
     var sn = $('#ex7-n', root), on = $('#ex7-n-v', root);
@@ -1930,23 +2624,25 @@
       var n = state.n, value, formula, sub;
       if (state.mode === 'quarter') {
         value = (1 - Math.pow(4, -n)) / 3;
-        formula = '(1 − 4^−' + n + ') / 3 = ' + value.toFixed(4) + ' → 1/3';
+        formula = '(1 − 4<sup>−' + n + '</sup>) / 3 = ' + value.toFixed(4) + ' → 1/3';
         sub = '每一种颜色的面积都是这个部分和；剩余空白 = 1/' + Math.pow(4, n) + '，随 n 增大趋于 0。';
       } else {
         value = 1 - Math.pow(2, -n);
-        formula = '1 − 2^−' + n + ' = ' + value.toFixed(4) + ' → 1';
+        formula = '1 − 2<sup>−' + n + '</sup> = ' + value.toFixed(4) + ' → 1';
         sub = '已染色部分占整个正方形；剩余空白 = 1/' + Math.pow(2, n) + '。';
       }
       $('.readout', root).innerHTML =
-        '<p class="readout-label">' + (state.mode === 'quarter' ? '每种颜色的部分和' : '部分和') + '</p>' +
+        '<p class="readout-title">' + (state.mode === 'quarter' ? '每种颜色的部分和' : '部分和') + '</p>' +
+        '<p class="formula">' + (state.mode === 'quarter' ? '1/4 + 1/16 + 1/64 + ⋯ = 1/3' : '1/2 + 1/4 + 1/8 + ⋯ = 1') + '</p>' +
         '<p class="readout-value">' + formula + '</p>' +
         '<div class="geo-bar"><i style="width:' + (value / (state.mode === 'quarter' ? 1 / 3 : 1) * 100) + '%"></i></div>' +
-        '<p class="readout-sub">' + sub + '</p>' +
-        '<p class="readout-value">' + (state.mode === 'quarter' ? '1/4 + 1/16 + 1/64 + ⋯ = 1/3' : '1/2 + 1/4 + 1/8 + ⋯ = 1') + '</p>';
+        '<p class="readout-sub">' + sub + '</p>';
     }
 
+    function clearG(g) { while (g.firstChild) g.removeChild(g.firstChild); }
+
     function draw() {
-      gCells.innerHTML = ''; gText.innerHTML = '';
+      clearG(gCells); clearG(gText);
       var data = cells();
       data.list.forEach(function (c) {
         var baseOp = state.mode === 'quarter' ? 0.92 : Math.max(0.3, 0.92 - (c.layer - 1) * 0.08);
@@ -1968,10 +2664,16 @@
       });
       E('rect', {
         x: data.rest.x, y: data.rest.y, width: data.rest.w, height: data.rest.h,
-        fill: '#efe9db', stroke: 'var(--accent)', 'stroke-width': 1, 'stroke-dasharray': '4 3'
+        fill: '#efe9db', stroke: 'var(--accent)', 'stroke-width': 1.2, 'stroke-dasharray': '4 3', class: 'dash-flow'
       }, gCells);
       E('rect', { x: BASE.x, y: BASE.y, width: BASE.s, height: BASE.s, fill: 'none', stroke: INK, 'stroke-width': 1.4 }, gCells);
       readout(); hint();
+      if (state.n >= 6 && !geoDone[state.mode]) {
+        geoDone[state.mode] = true;
+        levelClear(root, EXHIBITS[5], 3,
+          state.mode === 'quarter' ? '1/4 + 1/16 + 1/64 + ⋯ = 1/3' : '1/2 + 1/4 + 1/8 + ⋯ = 1',
+          { best: state.n });
+      }
     }
 
     sn.addEventListener('input', function () {
@@ -1982,8 +2684,12 @@
     });
     $('#ex7-play', root).addEventListener('click', function () {
       if (cancel) { cancel(); cancel = null; }
+      var prevN = -1;
       cancel = tween(2800, function (p) {
-        state.n = Math.min(7, 1 + Math.floor(p * 7));
+        var nextN = Math.min(7, 1 + Math.floor(p * 7));
+        if (nextN === prevN) return;
+        prevN = nextN;
+        state.n = nextN;
         sn.value = state.n; on.textContent = state.n;
         draw();
       }, function () { cancel = null; });
@@ -2030,7 +2736,7 @@
   }
 
   /* 五题闯关的选择题引擎 */
-  function makeQuiz(root, gen) {
+  function makeQuiz(root, gen, exId) {
     var TOTAL = 5, round = 0, score = 0;
     function next() {
       if (round >= TOTAL) { finish(); return; }
@@ -2048,6 +2754,7 @@
       Array.prototype.forEach.call(opts, function (btn) {
         btn.addEventListener('click', function () {
           var i = Number(btn.dataset.i), ok = i === q.answer;
+          GAME.sfx(ok ? 'good' : 'wrong');
           if (ok) score++;
           Array.prototype.forEach.call(opts, function (b, j) {
             b.disabled = true;
@@ -2069,6 +2776,15 @@
       root.innerHTML =
         '<p class="quiz-score">' + score + ' / ' + TOTAL + '</p>' +
         '<p class="quiz-feedback">' + (score === TOTAL ? '满分！这条定理已经是你的了。' : score >= 3 ? '不错，再玩一轮冲满分。' : '回到上面的图形再拖一拖，会更有感觉。') + '</p>';
+      if (exId) {
+        var lv = GAME.level(exId);
+        lv.plays = (lv.plays || 0) + 1;
+        if (score === TOTAL) {
+          GAME.sfx('win');
+          GAME.achievement('quiz-' + exId, '小游戏满分 · 展品 ' + exId, '五题全对');
+        } else if (score >= 3) GAME.sfx('good');
+        GAME.persist();
+      }
       var again = document.createElement('button');
       again.type = 'button';
       again.className = 'btn';
@@ -2097,6 +2813,34 @@
       prompt: '要放出直角：两条直角边 a = ' + a + '、b = ' + b + '，斜边 c 该取多长？',
       choices: o.choices, answer: o.answer,
       explain: 'c² = ' + a + '² + ' + b + '² = ' + (a * a) + ' + ' + (b * b) + ' = ' + (c * c) + '，所以 c = ' + c + '。'
+    };
+  }
+  function genOdd() {
+    var n = randInt(3, 9), ans = 2 * n + 1;
+    var o = quizFrom(ans, [2 * n, n + 2]);
+    return {
+      prompt: '现在有 ' + n + '² = ' + (n * n) + ' 块组成的方阵，再往外包一层 L 形，需要准备几块？',
+      choices: o.choices, answer: o.answer,
+      explain: '第 ' + (n + 1) + ' 层是第 ' + (n + 1) + ' 个奇数：2 × ' + (n + 1) + ' − 1 = ' + ans + '，包完正好是 ' + (n + 1) + '² = ' + ((n + 1) * (n + 1)) + '。'
+    };
+  }
+  function genGauss() {
+    var n = randInt(10, 40), ans = n * (n + 1) / 2;
+    var o = quizFrom(ans, [n * (n - 1) / 2, ans + n]);
+    return {
+      prompt: '1 + 2 + ⋯ + ' + n + ' = ?',
+      choices: o.choices, answer: o.answer,
+      explain: '两份倒序相加，每列都是 ' + (n + 1) + '，共 ' + n + ' 列：' + n + ' × ' + (n + 1) + ' ÷ 2 = ' + ans + '。'
+    };
+  }
+  function genCube() {
+    var n = randInt(2, 7), tri = n * (n + 1) / 2, ans = tri * tri;
+    var sq = n * (n + 1) * (2 * n + 1) / 6;
+    var o = quizFrom(ans, [sq, ans - n * n * n]);
+    return {
+      prompt: '1³ + 2³ + ⋯ + ' + n + '³ = ?',
+      choices: o.choices, answer: o.answer,
+      explain: '立方和等于三角数的平方：(1 + 2 + ⋯ + ' + n + ')² = ' + tri + '² = ' + ans + '。选项里的 ' + sq + ' 是平方和，别记混了。'
     };
   }
 
@@ -2148,6 +2892,12 @@
       var avg = Math.round(scores.reduce(function (s, x) { return s + x; }, 0) / scores.length);
       root.innerHTML = '<p class="quiz-score">' + avg + '%</p>' +
         '<p class="quiz-feedback">三轮平均达到理论最大面积的 ' + avg + '%。' + (avg >= 99 ? '正方形围法已经被你掌握了。' : '秘诀只有一句：让 a 和 b 一样长。') + '</p>';
+      var lv4 = GAME.level(4);
+      lv4.plays = (lv4.plays || 0) + 1;
+      lv4.best = lv4.best === null ? avg : Math.max(lv4.best, avg);
+      if (avg >= 99) { GAME.sfx('win'); GAME.achievement('garden-perfect', '完美菜地', '三轮平均达到最大面积的 99% 以上'); }
+      else if (avg >= 90) GAME.sfx('good');
+      GAME.persist();
       var again = document.createElement('button');
       again.type = 'button';
       again.className = 'btn';
@@ -2195,23 +2945,27 @@
       ],
       link: { label: '维基百科 · 勾股定理', href: 'https://zh.wikipedia.org/wiki/勾股定理' },
       gameTitle: '放线挑战', gameRule: '已知两条直角边，选出正确的斜边长度，共 5 题。',
-      build: function (root) { makeQuiz(root, genPyth); }
+      build: function (root) { makeQuiz(root, genPyth, 1); }
     },
     2: {
       apps: [
-        ['车轮与齿轮', '轮子滚一圈走过的距离是 2πr；两个齿轮的齿数与半径成正比，传动比由此而来。'],
-        ['披萨与圆盘', '直径大一号，面积按平方变多——同一道「πr²」决定了大小份差多少。'],
-        ['镜头与靶纸', '光圈面积、雷达扫描范围、圆形靶面的用料估算，都要回到 πr²。']
+        ['方阵与队列', '每往外扩一圈就多一排加一列，人数、花盆、地砖都这么算。'],
+        ['逐层堆放', '货架、看台、梯田一层层外扩时，新增量总是相邻的奇数。'],
+        ['算法入门', '循环累加 1 + 3 + 5 + ⋯ 是理解"求和公式可以少写循环"的第一个例子。']
       ],
-      link: { label: '维基百科 · 圆的面积', href: 'https://zh.wikipedia.org/wiki/圆的面积' },
+      link: { label: '维基百科 · 平方数', href: 'https://zh.wikipedia.org/wiki/平方数' },
+      gameTitle: '下一层几块', gameRule: '方阵每包一层 L 形就变大一号，算出下一层需要多少块，共 5 题。',
+      build: function (root) { makeQuiz(root, genOdd, 2); }
     },
     3: {
       apps: [
-        ['三角桁架', '桥梁与屋顶的三角桁架靠固定的内角和闭合受力方向，才不会越受力越变形。'],
-        ['测量与放样', '量出两条边和夹角，整个三角形的第三边与另两角就随之确定。'],
-        ['多边形内角和', '任意多边形都能剖成三角形，(n − 2) × 180° 的公式正由此推出。']
+        ['高斯的课堂', '1 加到 100 的经典故事：倒序配对，每列都是 101。'],
+        ['梯形面积', '两个一样的梯形倒扣成平行四边形，(上底 + 下底) × 高 ÷ 2 由此而来。'],
+        ['日常总数', '楼层、座位、工时成等差变化时，首末配对算得最快。']
       ],
-      link: { label: '维基百科 · 三角形', href: 'https://zh.wikipedia.org/wiki/三角形' },
+      link: { label: '维基百科 · 等差数列', href: 'https://zh.wikipedia.org/wiki/等差数列' },
+      gameTitle: '高斯速算', gameRule: '不敲计算器，用"两份倒序相加"算出 1 + 2 + ⋯ + n，共 5 题。',
+      build: function (root) { makeQuiz(root, genGauss, 3); }
     },
     4: {
       apps: [
@@ -2230,6 +2984,8 @@
         ['数论趣事', '这个等式也叫尼科马库斯定理，是数学竞赛的常客。']
       ],
       link: { label: 'Wikipedia · Nicomachus’s theorem', href: 'https://en.wikipedia.org/wiki/Nicomachus%27s_theorem' },
+      gameTitle: '堆塔总数', gameRule: '利用"立方和 = 三角数的平方"，算出 1³ + 2³ + ⋯ + n³，共 5 题。',
+      build: function (root) { makeQuiz(root, genCube, 5); }
     },
     6: {
       apps: [
@@ -2242,22 +2998,70 @@
         { label: 'B 站视频 · 几何级数背后的美丽几何', href: 'https://bili2233.cn/0p3jmdI' }
       ],
       gameTitle: '无限加下去', gameRule: '围绕两种细分图：算某一块的面积、部分和或无限和，共 5 题。',
-      build: function (root) { makeQuiz(root, genGeo); }
+      build: function (root) { makeQuiz(root, genGeo, 6); }
     }
   };
 
   function extrasHtml(ex) {
     var x = EXTRAS[ex.id];
     if (!x) return '';
-    return '<section class="extras' + (x.build ? '' : ' single') + '">' +
+    return '<section class="extras">' +
       '<div class="apps"><h3>在哪里用得上</h3><ul>' +
       x.apps.map(function (a) { return '<li><strong>' + a[0] + '</strong>' + a[1] + '</li>'; }).join('') +
       '</ul>' + (x.links || [x.link]).map(function (l) {
         return '<a class="ext-link" href="' + l.href + '" target="_blank" rel="noopener">延伸阅读：' + l.label + ' ↗</a>';
       }).join('<br>') + '</div>' +
-      (x.build ? '<div class="game"><h3>小游戏 · ' + x.gameTitle + '</h3>' +
-      '<p class="game-rule">' + x.gameRule + '</p><div class="game-root"></div></div>' : '') +
+      '<div class="game"><h3>小游戏 · ' + x.gameTitle + '</h3>' +
+      '<p class="game-rule">' + x.gameRule + '</p><div class="game-root"></div></div>' +
       '</section>';
+  }
+
+  /* 场景氛围：每件展品自己的环境光色温 + 视差浮尘 + 景深暗角 */
+  function hexA(hex, a) {
+    var r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';
+  }
+  function buildAtmosphere(stage, ex) {
+    if (!stage) return;
+    var light = document.createElement('div');
+    light.className = 'stage-light';
+    light.style.setProperty('--light-c', hexA(ex.accent, 0.10));
+    stage.appendChild(light);
+    var vig = document.createElement('div');
+    vig.className = 'stage-vignette';
+    stage.appendChild(vig);
+    if (GAME.isReduced() || GAME.quality() === 'low') return;
+    var dust = document.createElement('div');
+    dust.className = 'stage-dust';
+    for (var i = 0; i < 14; i++) {
+      var p = document.createElement('i');
+      var s = 2 + Math.random() * 3.5;
+      p.style.width = s.toFixed(1) + 'px';
+      p.style.height = s.toFixed(1) + 'px';
+      p.style.left = (4 + Math.random() * 92).toFixed(1) + '%';
+      p.style.top = (6 + Math.random() * 88).toFixed(1) + '%';
+      p.style.setProperty('--dur', (10 + Math.random() * 12).toFixed(1) + 's');
+      p.style.setProperty('--del', (-Math.random() * 12).toFixed(1) + 's');
+      p.style.setProperty('--dx', ((Math.random() - 0.5) * 46).toFixed(0) + 'px');
+      p.style.setProperty('--dy', (-14 - Math.random() * 34).toFixed(0) + 'px');
+      p.style.opacity = (0.07 + Math.random() * 0.12).toFixed(2);
+      dust.appendChild(p);
+    }
+    stage.appendChild(dust);
+    /* 轻视差：浮尘层随指针微微偏移，制造景深 */
+    if (window.matchMedia('(pointer: fine)').matches) {
+      stage.addEventListener('pointermove', function (e) {
+        var r = stage.getBoundingClientRect();
+        var nx = (e.clientX - r.left) / r.width - 0.5;
+        var ny = (e.clientY - r.top) / r.height - 0.5;
+        dust.style.transform = 'translate(' + (nx * -10).toFixed(1) + 'px,' + (ny * -7).toFixed(1) + 'px)';
+        light.style.transform = 'translate(' + (nx * 6).toFixed(1) + 'px,' + (ny * 4).toFixed(1) + 'px)';
+      }, { passive: true });
+      stage.addEventListener('pointerleave', function () {
+        dust.style.transform = '';
+        light.style.transform = '';
+      });
+    }
   }
 
   function renderExhibit(ex) {
@@ -2289,7 +3093,9 @@
       '<nav class="exhibit-nav">' +
       '<a class="nav-prev" href="#/p/' + prev.id + '">← 上一件</a>' +
       '<a class="nav-all" href="#/">全部展品 · 第 ' + (idx + 1) + ' / ' + EXHIBITS.length + ' 件</a>' +
-      '<a class="nav-next" href="#/p/' + next.id + '">下一件：' + next.title + ' →</a>' +
+      (GAME.unlocked(next.id)
+        ? '<a class="nav-next" href="#/p/' + next.id + '">下一件：' + next.title + ' →</a>'
+        : '<a class="nav-next locked" aria-disabled="true" data-next-href="#/p/' + next.id + '" data-open-label="下一件：' + next.title + ' →">通关本关后解锁：' + next.title + '</a>') +
       '</nav>' +
       '</div>' +
       '</article>';
@@ -2319,22 +3125,44 @@
     enhanceRanges($('#view-exhibit'));
     window.scrollTo(0, 0);
     activeCleanup = ex.init($('#view-exhibit')) || null;
+    buildAtmosphere($('.stage', $('#view-exhibit')), ex);
     var extra = EXTRAS[ex.id];
     if (extra && extra.build) extra.build($('.game-root', $('#view-exhibit')));
-    /* 点击舞台直接推进演示（展品 1 已有点击切换、展品 4 是拖拽区） */
-    if (ex.id !== 1 && ex.id !== 3 && ex.id !== 4) {
-      var playBtn = $('#view-exhibit [id$="-play"]');
-      if (playBtn) {
-        $('.stage', $('#view-exhibit')).addEventListener('click', function () { playBtn.click(); });
-      }
-    }
   }
 
+  /* 镜头转场：旧景拉远淡出 → 新景推近；减弱动效/低端机直接切换 */
+  var navToken = 0, outTimer = 0;
   function route() {
     var m = /^#\/p\/(\d+)$/.exec(location.hash);
     var ex = m ? EXHIBITS.filter(function (x) { return x.id === Number(m[1]); })[0] : null;
-    if (ex) showExhibit(ex);
-    else showHome();
+    var token = ++navToken;
+    clearTimeout(outTimer);
+    var vh = $('#view-home'), ve = $('#view-exhibit');
+    vh.classList.remove('view-out');
+    ve.classList.remove('view-out');
+    var current = !vh.hidden ? vh : (!ve.hidden ? ve : null);
+    var apply = function () {
+      if (token !== navToken) return;
+      if (ex) showExhibit(ex); else showHome();
+      var nv = ex ? ve : vh;
+      if (!GAME.isReduced() && GAME.quality() !== 'low') {
+        nv.classList.add('view-enter');
+        setTimeout(function () { nv.classList.remove('view-enter'); }, 520);
+      }
+    };
+    if (current && !GAME.isReduced() && GAME.quality() !== 'low') {
+      GAME.sfx('whoosh');
+      var svg = current.querySelector('.stage svg');
+      if (svg && svg._camApi) { try { svg._camApi.stopAuto(); svg._camApi.animateTo({ k: 0.9 }, 230); } catch (err) {} }
+      current.classList.remove('view-enter');
+      current.classList.add('view-out');
+      outTimer = setTimeout(function () {
+        current.classList.remove('view-out');
+        apply();
+      }, 240);
+    } else {
+      apply();
+    }
   }
 
   /* =========================================================
@@ -2359,31 +3187,59 @@
     if (e.target.closest('.js-gallery')) {
       var gallery = document.getElementById('gallery');
       if (gallery) gallery.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    var node = e.target.closest('.level-node');
+    if (node) {
+      var id = Number(node.dataset.id);
+      if (node.classList.contains('locked')) {
+        e.preventDefault();
+        GAME.sfx('wrong');
+        GAME.shake(node, 2);
+        GAME.toast('第 ' + id + ' 关尚未解锁', '先通关第 ' + (id - 1) + ' 关，或点击上方「全部解锁」自由参观');
+        var ft = document.getElementById('free-toggle');
+        if (ft) ft.focus({ preventScroll: true });
+        return;
+      }
+      e.preventDefault();
+      var targetHash = '#/p/' + id;
+      if (location.hash === targetHash) route();
+      else location.hash = targetHash;
     }
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && !modal.hidden) { closeAbout(); return; }
-    if (e.target && e.target.closest && e.target.closest('input, textarea, select')) return;
-    var m = /^#\/p\/(\d+)$/.exec(location.hash);
-    if (!m) return;
-    var idx = EXHIBITS.findIndex(function (x) { return x.id === Number(m[1]); });
-    if (idx < 0) return;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-      e.preventDefault();
-      var step = e.key === 'ArrowRight' ? 1 : EXHIBITS.length - 1;
-      location.hash = '#/p/' + EXHIBITS[(idx + step) % EXHIBITS.length].id;
-    } else if (e.key === 'Escape') {
-      location.hash = '#/';
-    } else if (e.code === 'Space') {
-      var pb = $('#view-exhibit [id$="-play"]');
-      if (pb) { e.preventDefault(); pb.click(); }
+    if (!modal.hidden) return;
+    if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (!$('#view-exhibit').hidden && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      var sel = e.key === 'ArrowLeft' ? '.nav-prev' : '.nav-next:not(.locked)';
+      var link = $('#view-exhibit').querySelector(sel);
+      if (link && link.getAttribute('href')) location.hash = link.getAttribute('href');
     }
   });
+
+  /* 音效开关与全局点击反馈 */
+  var soundBtn = document.getElementById('sound-toggle');
+  if (soundBtn) {
+    if (GAME.save.sound) {
+      soundBtn.classList.add('on');
+      soundBtn.setAttribute('aria-pressed', 'true');
+      soundBtn.setAttribute('aria-label', '音效已开启，点击关闭');
+      soundBtn.title = '音效开';
+    }
+    soundBtn.addEventListener('click', function () { GAME.setSound(!GAME.save.sound); });
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t && t.closest && t.closest('.btn:not(#sound-toggle), .step-btn, .cam-tools button')) GAME.sfx('tap');
+  });
+  GAME.initCursor();
+  GAME.updateHud();
 
   window.addEventListener('hashchange', route);
 
   if (!location.hash) {
-    location.hash = '#/p/1';
+    location.hash = '#/';
   } else {
     route();
   }
