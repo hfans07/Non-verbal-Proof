@@ -41,18 +41,20 @@
     display:grid;place-items:center;font-family:"Songti SC",Georgia,serif;font-size:15px;
   }
   .brand-text{font-family:"Songti SC",Georgia,serif;font-size:16.5px;letter-spacing:.05em}
-  .nav-links{display:flex;align-items:center;gap:18px;font-size:13.5px;color:#5c574c}
+  .nav-links{display:flex;align-items:center;gap:16px;font-size:13.5px;color:#5c574c}
   .nav-links a{text-decoration:none}
   .nav-links a:hover{color:var(--accent)}
+  .gh-icon{width:15px;height:15px;flex:0 0 auto;display:block}
   .btn{
-    display:inline-flex;align-items:center;justify-content:center;gap:6px;
-    font:inherit;font-size:14px;line-height:1.2;padding:10px 20px;border:1px solid var(--ink);
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    font:inherit;font-size:14px;line-height:1.2;padding:10px 18px;border:1px solid var(--ink);
     background:var(--ink);color:var(--paper-2);border-radius:2px;cursor:pointer;text-decoration:none;
-    transition:transform .18s ease,background .2s,color .2s;
+    transition:transform .18s ease,background .2s,color .2s,border-color .2s;
   }
-  .btn:hover{transform:translateY(-1px);background:var(--accent);border-color:var(--accent)}
+  .btn:hover{transform:translateY(-1px);background:var(--accent);border-color:var(--accent);color:var(--paper-2)}
   .btn.ghost{background:transparent;color:var(--ink);border-color:#c9c0ae}
   .btn.ghost:hover{background:var(--ink);color:var(--paper-2);border-color:var(--ink)}
+  .btn.sm{padding:8px 14px;font-size:13px}
 
   /* Hero */
   .hero{padding:68px 0 54px;border-bottom:1px solid var(--line)}
@@ -63,7 +65,7 @@
   .hero-lead{font-size:17px;color:#4f4b43;max-width:44em;margin:0 0 24px}
   .pill-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
   .pill{font-size:12.5px;padding:4px 12px;border:1px solid #d5ccba;border-radius:999px;color:#5c574c;background:rgba(255,253,248,.7)}
-  .cta-row{display:flex;flex-wrap:wrap;gap:12px}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:12px}
 
   /* 数据概览条 */
   .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:34px 0;border-bottom:1px solid var(--line)}
@@ -109,27 +111,30 @@
   .feat p{margin:0;font-size:13.8px;color:#5c574c}
 
   /* 底部使用与引用 */
-  .usage-box{background:var(--paper-2);border:1px solid var(--line);padding:26px 28px;display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:center}
+  .usage-box{background:var(--paper-2);border:1px solid var(--line);padding:26px 28px;display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:center}
   .usage-box h3{margin:0 0 8px;font-size:19px}
   .usage-box p{margin:0 0 10px;font-size:14px;color:#514e46}
+  .usage-cta{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
   .code-pill{
     display:inline-block;padding:4px 10px;background:#efe9db;border:1px solid #d5ccba;
     font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12.5px;color:#3b3d38;border-radius:2px;
   }
   .foot{padding:28px 0 46px;font-size:12.5px;color:var(--muted);text-align:center}
+  .foot a{text-decoration:none;border-bottom:1px dotted #b9b09e}
+  .foot a:hover{color:var(--accent);border-bottom-color:var(--accent)}
 
   @media (max-width:860px){
     .stats{grid-template-columns:repeat(2,1fr)}
     .tri-grid,.ex-grid,.feat-grid,.usage-box{grid-template-columns:1fr}
   }
-  @media (max-width:600px){
+  @media (max-width:640px){
     .wrap{width:calc(100% - 32px)}
-    .nav-links{display:none}
+    .nav-links a:not(.btn){display:none}
     .hero{padding:46px 0 38px}
   }
 </style>
 </head>
-<body>
+<body id="top">
 
 <header class="top-bar">
   <div class="wrap">
@@ -141,7 +146,13 @@
       <a href="#philosophy">设计理念</a>
       <a href="#exhibits">六件展品</a>
       <a href="#tech">交互与工程</a>
-      <a href="./index.html" class="btn">进入交互画廊 →</a>
+      <a class="btn ghost sm" href="https://github.com/hfans07/Non-verbal-Proof" target="_blank" rel="noopener noreferrer">
+        <svg class="gh-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.06 11.06 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
+        </svg>
+        <span>GitHub 仓库</span>
+      </a>
+      <a class="btn sm" href="./index.html">进入交互画廊 →</a>
     </nav>
   </div>
 </header>
@@ -161,8 +172,14 @@
         <span class="pill">原生 SVG + WebAudio</span>
         <span class="pill">直觉 × 操作 × 严格证明</span>
       </div>
-      <div class="cta-row">
+      <div class="hero-actions">
         <a class="btn" href="./index.html">立即打开画廊体验 →</a>
+        <a class="btn ghost" href="https://github.com/hfans07/Non-verbal-Proof" target="_blank" rel="noopener noreferrer">
+          <svg class="gh-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.06 11.06 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
+          </svg>
+          <span>GitHub 仓库</span>
+        </a>
         <a class="btn ghost" href="#exhibits">浏览六件展品清单</a>
       </div>
     </div>
@@ -298,13 +315,19 @@
     <div class="wrap">
       <div class="usage-box">
         <div>
-          <h3>零门槛运行与分享</h3>
+          <h3>零门槛运行与开源获取</h3>
           <p>整个交互画廊封装在单个 <span class="code-pill">index.html</span> 中，不依赖任何构建工具、后端服务或外部 CDN。下载后双击即可在 Chrome、Edge、Safari 及手机浏览器离线使用。</p>
-          <p>本介绍页 <span class="code-pill">intro.html</span> 同样采用单文件实现，可直接作为项目展示页或课堂导览页使用。</p>
+          <p>完整源码与文档已托管至 GitHub，欢迎克隆、部署或直接下载单文件用于课堂教学。</p>
         </div>
-        <div style="display:flex;flex-direction:column;gap:12px;align-items:flex-start">
+        <div class="usage-cta">
           <a class="btn" href="./index.html">打开交互画廊（index.html）→</a>
-          <a class="btn ghost" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">回到顶部 ↑</a>
+          <a class="btn ghost" href="https://github.com/hfans07/Non-verbal-Proof" target="_blank" rel="noopener noreferrer">
+            <svg class="gh-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.06 11.06 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
+            </svg>
+            <span>GitHub 仓库</span>
+          </a>
+          <a class="btn ghost sm" href="#top">回到顶部 ↑</a>
         </div>
       </div>
     </div>
@@ -313,7 +336,7 @@
 
 <footer class="foot">
   <div class="wrap">
-    看得见的证明 · 无字证明交互画廊　|　数学教育向交互作品　|　单文件零依赖
+    看得见的证明 · 无字证明交互画廊　|　<a href="https://github.com/hfans07/Non-verbal-Proof" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>　|　单文件零依赖
   </div>
 </footer>
 
